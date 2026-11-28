@@ -1,0 +1,38 @@
+"""Database queries. Routes and the worker call these instead of writing SQL themselves."""
+
+from typing import Any
+
+from sqlalchemy import select, update
+from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from db.models import Run
+
+
+async def create_run_if_new(session: AsyncSession, **values: Any) -> int | None:
+    """Insert a run and return its id, or return None if the delivery_id already exists.
+
+    The unique constraint on delivery_id decides, so two requests arriving at the same moment
+    cannot both insert. This does not commit; the caller does.
+    """
+    stmt = (
+        insert(Run)
+        .values(**values)
+        .on_conflict_do_nothing(index_elements=["delivery_id"])
+        .returning(Run.id)
+    )
+    result = await session.execute(stmt)
+    return result.scalar_one_or_none()
+
+
+async def get_run_by_delivery_id(session: AsyncSession, delivery_id: str) -> Run | None:
+    """Return the run for this delivery, or None."""
+    stmt = select(Run).where(Run.delivery_id == delivery_id)
+    result = await session.execute(stmt)
+    return result.scalar_one_or_none()
+
+
+async def set_run_status(session: AsyncSession, run_id: int, status: str) -> None:
+    """Set the status of one run. This does not commit; the caller does."""
+    stmt = update(Run).where(Run.id == run_id).values(status=status)
+    await session.execute(stmt)
