@@ -43,6 +43,6 @@ async def accept_delivery(
 
         # If this raises, the row stays "received", so a redelivery queues it again.
         await enqueue_triage(redis, run_id, delivery_id)
-        await repository.set_run_status(session, run_id, "queued")
+        await repository.set_run_status(session, run_id, "queued", only_if="received")
         await session.commit()
         return "queued"

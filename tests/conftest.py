@@ -47,9 +47,11 @@ class FakeStore:
     async def get_run_by_delivery_id(self, session: Any, delivery_id: str) -> Any:
         return self.runs.get(delivery_id)
 
-    async def set_run_status(self, session: Any, run_id: int, status: str) -> None:
+    async def set_run_status(
+        self, session: Any, run_id: int, status: str, only_if: str | None = None
+    ) -> None:
         for run in self.runs.values():
-            if run.id == run_id:
+            if run.id == run_id and (only_if is None or run.status == only_if):
                 run.status = status
 
     async def enqueue_triage(self, redis: Any, run_id: int, delivery_id: str) -> bool:

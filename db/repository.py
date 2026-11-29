@@ -32,9 +32,13 @@ async def get_run_by_delivery_id(session: AsyncSession, delivery_id: str) -> Run
     return result.scalar_one_or_none()
 
 
-async def set_run_status(session: AsyncSession, run_id: int, status: str) -> None:
-    """Set the status of one run. This does not commit; the caller does."""
+async def set_run_status(
+    session: AsyncSession, run_id: int, status: str, only_if: str | None = None
+) -> None:
+    """Set the status of one run. With only_if, change it only from that status. No commit."""
     stmt = update(Run).where(Run.id == run_id).values(status=status)
+    if only_if is not None:
+        stmt = stmt.where(Run.status == only_if)
     await session.execute(stmt)
 
 
