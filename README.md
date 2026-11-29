@@ -2,16 +2,21 @@
 
 LLM agent that triages GitHub issues: it classifies each new issue, retrieves relevant code from the repository, and posts a labeled, helpful comment.
 
-> **Status: early foundation work.** The folder structure, dependencies, setup files and logging module exist; the application does not run yet. Features below describe the plan. See [PROGRESS.md](PROGRESS.md) for what is done.
+> **Status: in development.** The webhook service works: it verifies GitHub signatures, saves each delivery once and queues a job. The worker and the agent are not built yet, so nothing is classified or posted. See [PROGRESS.md](PROGRESS.md) for what is done.
 
 ## Problem
 
 Maintainers of active repositories spend time sorting issues: labeling them, spotting duplicates and spam, and pointing reporters to the right files. TriageBot automates the first pass and logs every decision so its quality can be measured.
 
-## Planned features
+## Working now
 
 - GitHub webhooks with HMAC signature verification and idempotent handling
-- Redis queue so the webhook responds quickly, with an asynchronous worker
+- Redis queue so the webhook responds quickly
+- Runs stored in Postgres, with database migrations
+
+## Planned features
+
+- Asynchronous worker that processes the queued jobs
 - LangGraph agent: classify, retrieve, decide, act
 - Tools: `search_code`, `get_issue_history`, `post_comment_and_labels`
 - Safeguards: step limit, timeout, retry with backoff, fallback comment
@@ -36,7 +41,7 @@ More detail: [docs/architecture.md](docs/architecture.md).
 
 | Area | Choice |
 | --- | --- |
-| Language | Python 3.11 |
+| Language | Python 3.11 or newer (developed on 3.12) |
 | Web | FastAPI, Uvicorn |
 | Queue | Redis, arq |
 | Agent | LangGraph |
@@ -48,33 +53,59 @@ More detail: [docs/architecture.md](docs/architecture.md).
 
 ## Local setup
 
-Requires Python 3.11. From the project root, in PowerShell:
+Requires Python 3.11 or newer and Docker. Run these from the project root on Linux or macOS. On Windows, activate with `.\.venv\Scripts\Activate.ps1` and copy the file with `Copy-Item`.
 
-```powershell
-py -3.11 -m venv .venv
+```bash
+python3 -m venv .venv
 ```
 
-```powershell
-.\.venv\Scripts\Activate.ps1
+```bash
+source .venv/bin/activate
 ```
 
-```powershell
+```bash
 pip install -r requirements.txt
 ```
 
-Create your local settings file, then fill in real values in `.env` (never commit it):
+Create your local settings file (never commit `.env`):
 
-```powershell
-Copy-Item .env.example .env
+```bash
+cp .env.example .env
 ```
 
-Start Postgres (with pgvector) and Redis. Docker Desktop must be running:
+Generate a webhook secret and put it in `GITHUB_WEBHOOK_SECRET` in `.env`. The app will not start with the `change-me` placeholder.
 
-```powershell
+```bash
+python3 -c "import secrets; print(secrets.token_hex(32))"
+```
+
+Start Postgres (with pgvector) and Redis:
+
+```bash
 docker compose up -d
 ```
 
-Running the app is not possible yet. Instructions for the database, GitHub App and app startup will be added as those parts are built.
+Create the database tables:
+
+```bash
+alembic upgrade head
+```
+
+Start the app:
+
+```bash
+uvicorn app.main:app --reload
+```
+
+It listens on `http://localhost:8000`. `GET /health` returns `{"status":"ok"}`, and `/docs` lists the routes.
+
+Run the tests:
+
+```bash
+pytest
+```
+
+Connecting a GitHub App will be documented when the worker is built.
 
 ## Project structure
 
@@ -114,7 +145,7 @@ triagebot/
   docs/                 architecture, decisions, evaluation, API, bugs
   Dockerfile            (empty placeholder)
   docker-compose.yml    local Postgres and Redis
-  alembic.ini           (empty placeholder)
+  alembic.ini           database migration settings
   pyproject.toml        pytest and Ruff settings
   .env.example          environment variable template
   requirements.txt      pinned dependencies
@@ -133,7 +164,7 @@ triagebot/
 
 ## Results
 
-None yet. Numbers are added only after they have been measured.
+No agent results yet. The webhook response time is recorded in [docs/architecture.md](docs/architecture.md). Numbers are added only after they have been measured.
 
 ## License
 

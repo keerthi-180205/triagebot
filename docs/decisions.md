@@ -4,12 +4,44 @@ Format: Decision, Alternatives, Why, Tradeoff. Write "Why" from what was actuall
 
 ## Planned decisions to confirm during the build
 
-- Queue and worker instead of processing in the request
-- Idempotency by delivery ID
 - Postgres with pgvector for retrieval
 - Structured output for classification
 - Step limit, timeout and fallback comment
 
 ## Entries
 
-None yet.
+### Gemini as the LLM provider (provisional)
+
+- **Alternatives:** Anthropic SDK (the original plan).
+- **Why:** I already use Gemini, and the same provider offers embeddings for step 4.
+- **Tradeoff:** the LLM example in the implementation guide no longer applies. Quality and cost are not measured yet.
+
+### Queue and worker instead of processing in the request
+
+- **Alternatives:** run the agent inside the webhook request.
+- **Why:** GitHub expects a response within 10 seconds, and agent work can take longer. Redis with arq holds the job.
+- **Tradeoff:** two processes and Redis to run. The worker is not built yet.
+
+### Idempotency by a unique delivery ID
+
+- **Alternatives:** look for the row first, then insert it.
+- **Why:** the database enforces it with `ON CONFLICT DO NOTHING`. Five simultaneous copies of one delivery created one run and one job.
+- **Tradeoff:** redelivering a run that is past `received` does nothing, so a failed run cannot be retried this way.
+
+### Commit the run before queuing the job
+
+- **Alternatives:** queue first, or ignore every repeated delivery.
+- **Why:** the run survives a Redis failure. It stays `received`, so a redelivery queues it, and a worker never sees a job without a saved run.
+- **Tradeoff:** two commits per delivery. In step 3, setting `queued` must not overwrite a status the worker has already changed.
+
+### Fail at startup on missing or unsafe settings
+
+- **Alternatives:** give every setting a default.
+- **Why:** `DATABASE_URL` and the webhook secret are required, and the `change-me` placeholder is rejected, because a guessable secret lets anyone sign requests.
+- **Tradeoff:** `.env` must be edited before the app will start.
+
+### Exact decimals for cost
+
+- **Alternatives:** a floating-point column.
+- **Why:** `NUMERIC(12, 6)` stores money exactly and keeps six decimal places for small per-call costs.
+- **Tradeoff:** Python code must use `Decimal`.

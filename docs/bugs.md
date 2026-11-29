@@ -2,4 +2,56 @@
 
 For each bug: date, symptom, root cause, fix.
 
-No entries yet.
+## 2026-11-27: dependencies would not install
+
+- **Symptom:** `pip install -r requirements.txt` failed with `ResolutionImpossible`.
+- **Root cause:** `google-genai==3.6.1` needs `tenacity<9.2.0`, but `tenacity==9.2.1` was pinned.
+- **Fix:** removed the `tenacity` pin. Nothing in the project imports it directly.
+
+## 2026-11-27: models failed to import
+
+- **Symptom:** `MappedAnnotationError` when importing `db/models.py`.
+- **Root cause:** SQL types were used inside `Mapped[...]`, such as `Mapped[DateTime]`. It needs a Python type.
+- **Fix:** `Mapped[datetime]` with `mapped_column(DateTime(timezone=True))`.
+
+## 2026-11-27: Alembic crashed on startup
+
+- **Symptom:** `AttributeError: 'NoneType' object has no attribute 'config_file_name'`.
+- **Root cause:** `config = context.config.set_main_option(...)`. The method returns `None`, so `config` became `None`.
+- **Fix:** assign `config = context.config` first, then call `config.set_main_option(...)` on its own line.
+
+## 2026-11-27: connection to Postgres refused
+
+- **Symptom:** `ConnectionRefusedError` on `127.0.0.1:5434` when running Alembic.
+- **Root cause:** the Postgres and Redis containers had stopped.
+- **Fix:** `docker compose up -d`, then check health with `docker compose ps`.
+
+## 2026-11-28: issues without a description were rejected
+
+- **Symptom:** a payload with `"body": null` failed validation. Found by testing the model.
+- **Root cause:** `Issue.body` was typed `str`.
+- **Fix:** `str | None`.
+
+## 2026-11-27: misspelled run status
+
+- **Symptom:** found in review, in `db/models.py` and later in `app/idempotency.py`. A run saved with the wrong status would never be queued again.
+- **Root cause:** `"recieved"` was typed instead of `"received"`.
+- **Fix:** corrected the spelling. A shared constant or enum would prevent this.
+
+## 2026-11-28: webhook did not enforce the signature
+
+- **Symptom:** found in review before the route was finished. Unsigned requests would have been accepted.
+- **Root cause:** `verify_signature(...)` was called but its result was ignored.
+- **Fix:** return 401 when it is `False`. Covered by `test_bad_signature_gets_401`.
+
+## 2026-11-28: webhook never queued the job
+
+- **Symptom:** found in review. No run would have been saved or queued.
+- **Root cause:** `accept_delivery(...)` was called without `await`.
+- **Fix:** added `await`. The same mistake later appeared in a test as `DID NOT RAISE ConnectionError`.
+
+## 2026-11-29: app did not start
+
+- **Symptom:** `NameError: name 'settings' is not defined` in `app/main.py`.
+- **Root cause:** the Redis pool was created outside `lifespan`, where the local variable `settings` does not exist, and without `await`.
+- **Fix:** create the pool inside `lifespan` with `await`, and close it on shutdown.
