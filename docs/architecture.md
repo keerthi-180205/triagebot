@@ -18,7 +18,21 @@ Planned design. Not built yet.
 
 ### Webhook service
 
-To be written.
+#### Response time
+
+Measured on 2026-11-29, code as of commit `ae51b76`.
+
+| Median | p95 | Max |
+| --- | --- | --- |
+| 5.7 ms | 8.1 ms | 9.7 ms |
+
+How it was measured:
+
+- 50 signed `issues` / `opened` requests, each with a new delivery ID, so every one saved a run and queued a job.
+- Sent one at a time to `POST /webhook` on one local Uvicorn server.
+- Postgres and Redis in Docker on the same machine.
+
+Limits: these are local figures with no tunnel, internet delay or concurrent load. GitHub expects a response within 10 seconds.
 
 ### Queue and worker
 
