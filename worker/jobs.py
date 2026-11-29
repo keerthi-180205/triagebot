@@ -2,7 +2,10 @@
 
 import logging
 
+import httpx
+
 from common.config import get_settings
+from common.github_client import GitHubClient
 from common.logging import log_context, setup_logging
 from db.session import create_engine, create_session_factory
 
@@ -17,10 +20,13 @@ async def startup(ctx: dict) -> None:
     setup_logging()
     ctx["engine"] = create_engine(get_settings().database_url)
     ctx["session_factory"] = create_session_factory(ctx["engine"])
+    ctx["http"] = httpx.AsyncClient(timeout=10)
+    ctx["github"] = GitHubClient(settings=get_settings(), http=ctx["http"])
 
 
 async def shutdown(ctx: dict) -> None:
-    """Runs once when the worker stops: close the database engine."""
+    """Runs once when the worker stops: close the HTTP client and the database engine."""
+    await ctx["http"].aclose()
     await ctx["engine"].dispose()
 
 
