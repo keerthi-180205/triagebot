@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -35,4 +35,23 @@ async def get_run_by_delivery_id(session: AsyncSession, delivery_id: str) -> Run
 async def set_run_status(session: AsyncSession, run_id: int, status: str) -> None:
     """Set the status of one run. This does not commit; the caller does."""
     stmt = update(Run).where(Run.id == run_id).values(status=status)
+    await session.execute(stmt)
+
+
+async def get_run(session: AsyncSession, run_id: int) -> Run | None:
+    """Return the run with this id, or None. The worker uses it to load a job's details."""
+    stmt = select(Run).where(Run.id == run_id)
+    result = await session.execute(stmt)
+    return result.scalar_one_or_none()
+
+
+async def finish_run(
+    session: AsyncSession, run_id: int, status: str, error: str | None = None
+) -> None:
+    """Record how a run ended: its status, any error and the finish time. Does not commit."""
+    stmt = (
+        update(Run)
+        .where(Run.id == run_id)
+        .values(status=status, error=error, finished_at=func.now())
+    )
     await session.execute(stmt)
