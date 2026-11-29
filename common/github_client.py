@@ -97,15 +97,19 @@ class GitHubClient:
         self, installation_id: int, repo: str, issue_number: int
     ) -> list[dict[str, Any]]:
         """Return the comments on an issue. repo is "owner/name"."""
-
-        # TODO: get a token, then GET f"/repos/{repo}/issues/{issue_number}/comments"
-        #   with params={"per_page": 100}; return response.json()
-        raise NotImplementedError
+        token = await self._installation_token(installation_id)
+        path = f"/repos/{repo}/issues/{issue_number}/comments"
+        response = await self._request("GET", path, token, params={"per_page": 100})
+        return response.json()
 
     async def add_comment(
         self, installation_id: int, repo: str, issue_number: int, body: str
     ) -> None:
         """Post a comment on an issue. In dry-run mode, only log what would be posted."""
-        # TODO: if self.dry_run: logger.info a message (repo and issue number) and return
-        # TODO: get a token, then POST to the comments path with json={"body": body}
-        raise NotImplementedError
+        if self.dry_run:
+            logger.info("Dry run: would comment on %s#%s", repo, issue_number)
+            return
+
+        token = await self._installation_token(installation_id)
+        path = f"/repos/{repo}/issues/{issue_number}/comments"
+        await self._request("POST", path, token, json={"body": body})
