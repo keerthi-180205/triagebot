@@ -78,20 +78,26 @@ class GitHubClient:
 
     async def _installation_token(self, installation_id: int) -> str:
         """Return a token for one installation, reusing the cached one while it is fresh."""
-        # TODO: if self._tokens has this id and its refresh time is later than time.time(),
-        #   return the cached token
-        # TODO: read the private key: Path(self.key_path).read_text()
-        # TODO: call self._request("POST",
-        #   f"/app/installations/{installation_id}/access_tokens",
-        #   app_jwt(self.app_id, key))
-        # TODO: token = response.json()["token"]; cache it with time.time() + 50 * 60
-        #   (refresh before the hour is up); return it
-        raise NotImplementedError
+        now = time.time()
+        cached = self._tokens.get(installation_id)
+        if cached and cached[1] > now:
+            return cached[0]
+
+        key = Path(self.key_path).read_text()
+        response = await self._request(
+            "POST",
+            f"/app/installations/{installation_id}/access_tokens",
+            app_jwt(self.app_id, key),
+        )
+        token = response.json()["token"]
+        self._tokens[installation_id] = (token, time.time() + 50 * 60)
+        return token
 
     async def list_comments(
         self, installation_id: int, repo: str, issue_number: int
     ) -> list[dict[str, Any]]:
         """Return the comments on an issue. repo is "owner/name"."""
+
         # TODO: get a token, then GET f"/repos/{repo}/issues/{issue_number}/comments"
         #   with params={"per_page": 100}; return response.json()
         raise NotImplementedError
