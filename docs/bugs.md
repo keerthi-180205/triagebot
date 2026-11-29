@@ -55,3 +55,9 @@ For each bug: date, symptom, root cause, fix.
 - **Symptom:** `NameError: name 'settings' is not defined` in `app/main.py`.
 - **Root cause:** the Redis pool was created outside `lifespan`, where the local variable `settings` does not exist, and without `await`.
 - **Fix:** create the pool inside `lifespan` with `await`, and close it on shutdown.
+
+## 2026-11-29: runs stayed `received` after being queued
+
+- **Symptom:** four tests failed with `assert 'received' == 'queued'`. No error was raised by the code itself.
+- **Root cause:** `only_if="recieved"` in `app/idempotency.py`. The update matched no row. The same misspelling had happened before.
+- **Fix:** corrected the spelling. Defining the statuses once, for example as an enum, would prevent it.
