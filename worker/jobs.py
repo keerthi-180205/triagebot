@@ -1,15 +1,17 @@
 """The jobs the worker runs. Step 3 adds retries, GitHub calls and the fallback comment."""
 
+import asyncio
 import logging
 
 import httpx
+from arq import Retry
 
 from common.config import get_settings
-from common.github_client import GitHubClient
+from common.github_client import GitHubClient, TransientError
 from common.logging import log_context, setup_logging
 from db import repository
 from db.session import create_engine, create_session_factory
-from worker.fallback import comment_marker
+from worker.fallback import comment_marker, post_fallback
 
 logger = logging.getLogger(__name__)
 
@@ -62,8 +64,20 @@ async def run_triage(ctx: dict, run_id: int) -> None:
 async def triage_issue(ctx: dict, run_id: int) -> None:
     """Handle one queued issue. The name must match the one used in common/queue.py.
 
-    Part D adds retries and the fallback comment around run_triage.
+    arq retries a job only when it raises Retry, so this function decides: retry a temporary
+    problem while tries remain, otherwise post the fallback comment.
     """
     with log_context(run_id=run_id):
         logger.info(f"Received job, try {ctx['job_try']}")
-        await run_triage(ctx, run_id)
+        settings = get_settings()
+        try:
+            async with asyncio.timeout(settings.agent_timeout_s):
+                await run_triage(ctx, run_id)
+        except TransientError as exc:
+            if ctx["job_try"] < settings.job_max_tries:
+                raise Retry(defer=2 ** ctx["job_try"]) from exc
+            await post_fallback(ctx, run_id, exc)
+        except Exception as exc:
+            logger.exception("Triage failed")
+            await post_fallback(ctx, run_id, exc)
+        
