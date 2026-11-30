@@ -1,12 +1,12 @@
 # Progress
 
-Last updated: 2026-11-29
+Last updated: 2026-11-30
 
 ## Current stage
 
-Steps 1 (Foundation) and 2 (Webhook service) are complete. Next: Step 3 (Worker and GitHub).
+Steps 1 (Foundation), 2 (Webhook service) and 3 (Worker and GitHub) are complete. Next: Step 4 (Retrieval).
 
-The web app verifies webhooks, saves a run and queues a job. Nothing processes the queued jobs yet.
+Opening an issue in a repository with the app installed gets one comment from the bot. The comment is a fixed placeholder: there is no AI yet.
 
 ## Done
 
@@ -38,9 +38,11 @@ Proposed build order. Adjust as we go. Each section matches the step with the sa
 - ✅ Tests (18 passing)
 
 ### 3. Worker and GitHub
-- [ ] GitHub App and client
-- [ ] Worker with retry and backoff
-- [ ] Fallback comment
+- ✅ GitHub App and client
+- ✅ Worker with retry and backoff
+- ✅ Fallback comment
+- ✅ Tests (24 passing in total)
+- ✅ Tested against real GitHub
 
 ### 4. Retrieval
 - [ ] Clone and chunk
@@ -88,3 +90,5 @@ Proposed build order. Adjust as we go. Each section matches the step with the sa
 - 2026-11-27: Step 2 started: app, health check and signature verification.
 - 2026-11-28: Webhook payload models, run queries, queue, idempotency and webhook route.
 - 2026-11-29: Step 2 complete: end-to-end check passed (same delivery twice gave one run and one job), response time recorded, tests added.
+- 2026-11-29: Step 3 started: worker, GitHub App client and one comment per run.
+- 2026-11-30: Step 3 complete: retries, fallback and tests. On a real demo repository a new issue got exactly one comment, redelivering it added none, and a forced timeout posted the fallback comment.

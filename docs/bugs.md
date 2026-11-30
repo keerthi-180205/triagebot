@@ -61,3 +61,33 @@ For each bug: date, symptom, root cause, fix.
 - **Symptom:** four tests failed with `assert 'received' == 'queued'`. No error was raised by the code itself.
 - **Root cause:** `only_if="recieved"` in `app/idempotency.py`. The update matched no row. The same misspelling had happened before.
 - **Fix:** corrected the spelling. Defining the statuses once, for example as an enum, would prevent it.
+
+## 2026-11-29: comments were never posted
+
+- **Symptom:** with dry-run off, `add_comment` sent no request and raised no error. Found by testing with a fake GitHub.
+- **Root cause:** `return` was indented outside the `if self.dry_run:` block, so the function always stopped there.
+- **Fix:** indented `return` inside the block and added the request. Checked in both modes.
+
+## 2026-11-30: the worker could not start
+
+- **Symptom:** `ImportError: cannot import name 'settings' from partially initialized module 'worker.main'`.
+- **Root cause:** a circular import. `worker/jobs.py` imported from `worker/main.py`, which imports `jobs.py`. The line was most likely added by editor auto-import.
+- **Fix:** removed the import. The job reads settings with `get_settings()`.
+
+## 2026-11-30: webhook deliveries rejected with 401
+
+- **Symptom:** GitHub's `ping` delivery got `401 Unauthorized`. A locally signed request to the same app got 200.
+- **Root cause:** the webhook secret saved in the GitHub App did not match `.env`.
+- **Fix:** pasted the value from `.env` again and redelivered the ping, which returned 200.
+
+## 2026-11-30: no way to subscribe to issue events
+
+- **Symptom:** the "Subscribe to events" section was missing from the app's "Permissions & events" page, and the app had no subscribed events.
+- **Root cause:** the app was registered with the webhook "Active" box unticked.
+- **Fix:** ticked "Active", then subscribed to the Issues event.
+
+## 2026-11-30: a timed-out run had an empty error
+
+- **Symptom:** forcing a timeout posted the fallback comment, but the run's `error` column was empty.
+- **Root cause:** `str(TimeoutError())` is an empty string.
+- **Fix:** store `repr(error)`, which keeps the error type.

@@ -2,7 +2,7 @@
 
 LLM agent that triages GitHub issues: it classifies each new issue, retrieves relevant code from the repository, and posts a labeled, helpful comment.
 
-> **Status: in development.** The webhook service works: it verifies GitHub signatures, saves each delivery once and queues a job. The worker and the agent are not built yet, so nothing is classified or posted. See [PROGRESS.md](PROGRESS.md) for what is done.
+> **Status: in development.** The pipeline works with real GitHub: a new issue is verified, saved, queued and answered with one comment. That comment is a fixed placeholder. The agent is not built yet, so nothing is classified or labelled. See [PROGRESS.md](PROGRESS.md) for what is done.
 
 ## Problem
 
@@ -11,16 +11,19 @@ Maintainers of active repositories spend time sorting issues: labeling them, spo
 ## Working now
 
 - GitHub webhooks with HMAC signature verification and idempotent handling
-- Redis queue so the webhook responds quickly
-- Runs stored in Postgres, with database migrations
+- Redis queue so the webhook responds quickly, with an asynchronous worker
+- GitHub App authentication, with cached installation tokens
+- One comment per run: a hidden marker prevents repeats after a retry
+- Time limit, retry with backoff for temporary errors, and a fallback comment
+- Runs and their outcome stored in Postgres, with database migrations
+- Dry-run mode that logs a comment without posting it
 
 ## Planned features
 
-- Asynchronous worker that processes the queued jobs
 - LangGraph agent: classify, retrieve, decide, act
 - Tools: `search_code`, `get_issue_history`, `post_comment_and_labels`
-- Safeguards: step limit, timeout, retry with backoff, fallback comment
-- Every run logged to Postgres: input, tool calls, tokens, cost, latency, outcome
+- Step limit for the agent
+- Tool calls, tokens, cost and latency logged for every run
 - Eval harness with a hand-labeled dataset
 
 ## Planned architecture
@@ -105,7 +108,37 @@ Run the tests:
 pytest
 ```
 
-Connecting a GitHub App will be documented when the worker is built.
+## Connect a GitHub App
+
+1. In GitHub, go to Settings, Developer settings, GitHub Apps, and create a new app.
+2. Under **Webhook**, tick **Active**. Set the URL to your public address followed by `/webhook`, and the secret to the value of `GITHUB_WEBHOOK_SECRET`.
+3. Under **Repository permissions**, set **Issues** to read and write, and **Contents** to read-only.
+4. Under **Subscribe to events**, tick **Issues**. If this section is missing, check that **Active** is ticked.
+5. Generate a private key. Save the `.pem` file outside this repository and make it readable only by you (`chmod 600`).
+6. Install the app on a test repository only.
+7. In `.env`, set `GITHUB_APP_ID` and `GITHUB_PRIVATE_KEY_PATH`.
+
+## Run the bot locally
+
+Use three terminals. Start the web app:
+
+```bash
+uvicorn app.main:app --port 8000
+```
+
+Start the worker:
+
+```bash
+arq worker.main.WorkerSettings
+```
+
+Open a tunnel so GitHub can reach your machine. This example uses [ngrok](https://ngrok.com/), installed separately:
+
+```bash
+ngrok http 8000
+```
+
+`DRY_RUN=true` logs what would be posted and posts nothing. Set it to `false` to post real comments. Restart the web app and the worker after changing `.env`. Stop the tunnel when you finish.
 
 ## Project structure
 
@@ -116,7 +149,7 @@ triagebot/
     security.py         webhook HMAC signature verification
     idempotency.py      duplicate-delivery detection
     schemas.py          request and response models
-    routes/             webhook, health, runs endpoints
+    routes/             webhook and health endpoints (runs is planned)
   worker/               queue consumer
     main.py             worker entry point
     jobs.py             job handlers, retry policy
