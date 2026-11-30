@@ -33,5 +33,6 @@ async def post_fallback(ctx: dict, run_id: int, error: Exception) -> None:
             logger.exception("Could not post the fallback comment")
             status = "failed"
 
-        await repository.finish_run(session, run_id, status, error=str(error))
+        # repr keeps the error's type: a TimeoutError has no message, so str() would be empty.
+        await repository.finish_run(session, run_id, status, error=repr(error))
         await session.commit()
