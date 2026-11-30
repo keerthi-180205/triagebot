@@ -9,6 +9,7 @@ from common.github_client import GitHubClient
 from common.logging import log_context, setup_logging
 from db import repository
 from db.session import create_engine, create_session_factory
+from worker.fallback import comment_marker
 
 logger = logging.getLogger(__name__)
 
@@ -32,11 +33,6 @@ async def shutdown(ctx: dict) -> None:
     """Runs once when the worker stops: close the HTTP client and the database engine."""
     await ctx["http"].aclose()
     await ctx["engine"].dispose()
-
-
-def comment_marker(run_id: int) -> str:
-    """Hidden mark that shows a comment belongs to this run. GitHub does not display it."""
-    return f"<!-- triagebot:run={run_id} -->"
 
 
 async def run_triage(ctx: dict, run_id: int) -> None:
