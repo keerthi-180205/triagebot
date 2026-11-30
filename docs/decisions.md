@@ -45,3 +45,9 @@ Format: Decision, Alternatives, Why, Tradeoff. Write "Why" from what was actuall
 - **Alternatives:** a floating-point column.
 - **Why:** `NUMERIC(12, 6)` stores money exactly and keeps six decimal places for small per-call costs.
 - **Tradeoff:** Python code must use `Decimal`.
+
+### Embedding model: gemini-embedding-2 with 768 dimensions
+
+- **Alternatives:** a local sentence-transformers model, or 1536/3072 dimensions.
+- **Why:** it uses the same Gemini key as the planned agent, so there is no second provider. 768 is one of the recommended sizes, takes less storage than the larger ones and is under pgvector's 2,000-dimension limit for vector indexes.
+- **Tradeoff:** code is sent to Google, and the free tier has limits. Search quality at this size is not measured yet.
