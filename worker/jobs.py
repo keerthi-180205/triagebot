@@ -80,4 +80,3 @@ async def triage_issue(ctx: dict, run_id: int) -> None:
         except Exception as exc:
             logger.exception("Triage failed")
             await post_fallback(ctx, run_id, exc)
-        
