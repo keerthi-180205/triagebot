@@ -20,18 +20,29 @@ class SearchResult:
     distance: float
 
 
+# Left out of results: these files describe the code instead of being the code, and they ranked
+# above the source files in test searches.
+EXCLUDED_PATHS = ("tests/%", "docs/%", "%.md")
+
+
 def search_statement(
     repo: str, query_vector: list[float], k: int = 5
 ) -> Select[tuple[Chunk, float]]:
-    """Build the SQLAlchemy query for the top-k closest chunks in `repo`."""
+    """Build the SQLAlchemy query for the top-k closest code chunks in `repo`.
 
+    Tests and documents (EXCLUDED_PATHS) are never returned.
+    """
     distance = Chunk.embedding.cosine_distance(query_vector)
-    return (
+    statement = (
         select(Chunk, distance.label("distance"))
         .where(Chunk.repo == repo)
         .order_by(distance)
         .limit(k)
     )
+    for pattern in EXCLUDED_PATHS:
+        # ILIKE ignores case, so README.MD is skipped too. PostgreSQL's LIKE does not.
+        statement = statement.where(Chunk.path.not_ilike(pattern))
+    return statement
 
 
 async def search_code(
