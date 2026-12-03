@@ -4,9 +4,12 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Any
 
+from pgvector.sqlalchemy import Vector
 from sqlalchemy import BigInteger, DateTime, ForeignKey, Index, Numeric, func
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+
+from retrieval.embedder import EMBEDDING_DIM
 
 
 class Base(DeclarativeBase):
@@ -63,3 +66,19 @@ class ToolCall(Base):
     success: Mapped[bool]
     latency_ms: Mapped[int]
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class Chunk(Base):
+    """One indexed piece of a repository file, with its 768-dimension embedding."""
+
+    __tablename__ = "chunks"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    repo: Mapped[str] = mapped_column(index=True)
+    commit_sha: Mapped[str]
+    path: Mapped[str]
+    start_line: Mapped[int]
+    end_line: Mapped[int]
+    content: Mapped[str]
+    content_hash: Mapped[str]
+    embedding: Mapped[list[float]] = mapped_column(Vector(EMBEDDING_DIM))
