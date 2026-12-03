@@ -91,3 +91,9 @@ For each bug: date, symptom, root cause, fix.
 - **Symptom:** forcing a timeout posted the fallback comment, but the run's `error` column was empty.
 - **Root cause:** `str(TimeoutError())` is an empty string.
 - **Fix:** store `repr(error)`, which keeps the error type.
+
+## 2026-12-03: Alembic `chunks` migration failed with `NameError`
+
+- **Symptom:** `alembic upgrade head` failed with `NameError: name 'pgvector' is not defined`.
+- **Root cause:** `alembic revision --autogenerate` emitted `pgvector.sqlalchemy.vector.VECTOR(dim=768)` without adding `import pgvector.sqlalchemy` or creating the `vector` extension.
+- **Fix:** added `import pgvector.sqlalchemy` at the top of the migration and `op.execute("CREATE EXTENSION IF NOT EXISTS vector")` as the first line of `upgrade()`.

@@ -51,7 +51,11 @@ Limits: to be decided.
 
 ### Retrieval
 
-To be written.
+1. **Clone** (`retrieval/cloner.py`): shallow-clones a public `owner/name` repository into a temporary folder (no shell, optional `commit_sha`).
+2. **Chunk** (`retrieval/chunker.py`): splits indexable text files into 60-line windows with 10-line overlap, skipping binaries, lock files, symlinks, ignored folders, and files over 200 KB.
+3. **Embed** (`retrieval/embedder.py`): batches chunks in `types.Content` objects (capped at 20,000 chars) via `gemini-embedding-2` (`768` dimensions).
+4. **Index** (`retrieval/indexer.py`): deletes old `chunks` rows for the repository and inserts the new `Chunk` rows in one transaction.
+5. **Search** (`retrieval/search.py`): embeds the query and orders `chunks` by cosine distance, excluding `tests/%`, `docs/%`, and `%.md` (`EXCLUDED_PATHS`).
 
 ### Database schema
 

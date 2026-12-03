@@ -51,3 +51,15 @@ Format: Decision, Alternatives, Why, Tradeoff. Write "Why" from what was actuall
 - **Alternatives:** a local sentence-transformers model, or 1536/3072 dimensions.
 - **Why:** it uses the same Gemini key as the planned agent, so there is no second provider. 768 is one of the recommended sizes, takes less storage than the larger ones and is under pgvector's 2,000-dimension limit for vector indexes.
 - **Tradeoff:** code is sent to Google, and the free tier has limits. Search quality at this size is not measured yet.
+
+### Chunking strategy: 60-line windows with 10-line overlap
+
+- **Alternatives:** AST/function-based splitting or fixed character chunks.
+- **Why:** line windows are simple, language-agnostic, and keep exact `start_line` and `end_line` numbers for pointing to code. A 10-line overlap avoids losing context at boundaries.
+- **Tradeoff:** a file with very long lines can exceed the embedder's 8,192-token limit, so `embedder.py` caps each input at 20,000 characters.
+
+### Exclude tests and docs from retrieval search (`EXCLUDED_PATHS`)
+
+- **Alternatives:** return all indexed chunks and let the agent filter them.
+- **Why:** test files and markdown docs (`tests/%`, `docs/%`, `%.md`) describe the code and ranked above the actual source files in test searches.
+- **Tradeoff:** if an issue is specifically about a test or doc file, vector search will not surface it.

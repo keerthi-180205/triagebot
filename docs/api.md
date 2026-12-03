@@ -1,6 +1,6 @@
 # API reference
 
-Planned endpoints. None are implemented yet.
+`POST /webhook` and `GET /health` are implemented; `/runs` endpoints are planned for Step 5.
 
 | Method | Path | Purpose | Auth |
 | --- | --- | --- | --- |
