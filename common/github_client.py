@@ -113,3 +113,28 @@ class GitHubClient:
         token = await self._installation_token(installation_id)
         path = f"/repos/{repo}/issues/{issue_number}/comments"
         await self._request("POST", path, token, json={"body": body})
+
+    async def search_issues(
+        self, installation_id: int, query: str, limit: int = 5
+    ) -> list[dict[str, Any]]:
+        """Search issues using GitHub's /search/issues API."""
+        token = await self._installation_token(installation_id)
+        response = await self._request(
+            "GET",
+            "/search/issues",
+            token,
+            params={"q": query, "per_page": limit},
+        )
+        return response.json().get("items", [])
+
+    async def add_labels(
+        self, installation_id: int, repo: str, issue_number: int, labels: list[str]
+    ) -> None:
+        """Apply labels to an issue. In dry-run mode, only log what would be applied."""
+        if self.dry_run:
+            logger.info("Dry run: would label %s#%s with %s", repo, issue_number, labels)
+            return
+
+        token = await self._installation_token(installation_id)
+        path = f"/repos/{repo}/issues/{issue_number}/labels"
+        await self._request("POST", path, token, json={"labels": labels})
