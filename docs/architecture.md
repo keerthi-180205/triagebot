@@ -1,6 +1,6 @@
 # Architecture
 
-Planned design. Not built yet.
+Current architecture (Steps 1–5 implemented).
 
 ## Request flow
 
@@ -47,7 +47,7 @@ To be written.
 | decide | Choose an action | Action plan |
 | act | Post labels and comment | GitHub API result |
 
-Limits: to be decided.
+Limits: `recursion_limit=agent_max_steps` (default `10`), worker `agent_timeout_s` (default `120s`), `MAX_COMMENT_CHARS=2000`, `@mentions` neutralized, and `files` filtered to paths actually returned by retrieval. Spam skips `retrieve`.
 
 ### Retrieval
 

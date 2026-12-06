@@ -63,3 +63,9 @@ Format: Decision, Alternatives, Why, Tradeoff. Write "Why" from what was actuall
 - **Alternatives:** return all indexed chunks and let the agent filter them.
 - **Why:** test files and markdown docs (`tests/%`, `docs/%`, `%.md`) describe the code and ranked above the actual source files in test searches.
 - **Tradeoff:** if an issue is specifically about a test or doc file, vector search will not surface it.
+
+### Fixed-order LangGraph workflow instead of free-form tool calling
+
+- **Alternatives:** let the model choose when and how many times to call tools in a loop.
+- **Why:** calling `classify` → `retrieve` → `decide` → `act` in code is predictable, easier to test, and keeps GitHub posting under strict code control (`filter_valid_files`, `neutralize_mentions`, `cap_comment`).
+- **Tradeoff:** the model cannot issue follow-up search queries if the first retrieval misses.

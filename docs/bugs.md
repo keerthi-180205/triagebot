@@ -97,3 +97,9 @@ For each bug: date, symptom, root cause, fix.
 - **Symptom:** `alembic upgrade head` failed with `NameError: name 'pgvector' is not defined`.
 - **Root cause:** `alembic revision --autogenerate` emitted `pgvector.sqlalchemy.vector.VECTOR(dim=768)` without adding `import pgvector.sqlalchemy` or creating the `vector` extension.
 - **Fix:** added `import pgvector.sqlalchemy` at the top of the migration and `op.execute("CREATE EXTENSION IF NOT EXISTS vector")` as the first line of `upgrade()`.
+
+## 2026-12-06: `classify` timed out on `gemini-3.8-flash`
+
+- **Symptom:** run 85 (issue `#5`) ended in `fallback` with `TimeoutError()` and `0` rows in `tool_calls`.
+- **Root cause:** `gemini-3.8-flash` hung waiting for response headers past the 120s timeout (confirmed with a direct 15s test call).
+- **Fix:** switched `LLM_MODEL` in `.env` to `gemini-3.5-flash-lite`, which responded in 1.33s; issue `#6` succeeded end-to-end.

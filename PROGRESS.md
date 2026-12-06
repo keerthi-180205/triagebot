@@ -1,12 +1,12 @@
 # Progress
 
-Last updated: 2026-12-03
+Last updated: 2026-12-06
 
 ## Current stage
 
-Steps 1 (Foundation), 2 (Webhook service), 3 (Worker and GitHub), and 4 (Retrieval) code and unit tests are written. Next: run the live `scripts.index_repo` + 10-query check, then start Step 5 (Agent).
+Steps 1 (Foundation), 2 (Webhook service), 3 (Worker and GitHub), 4 (Retrieval), and 5 (Agent) are complete. Next: Step 6 (Evaluation).
 
-Opening an issue in a repository with the app installed gets one comment from the bot. The comment is a fixed placeholder: there is no AI yet.
+Opening an issue in a repository with the app installed runs the LangGraph agent (`classify` → `retrieve` → `decide` → `act`), applies a category label and comment, and logs `tool_calls`, tokens, and latency to PostgreSQL.
 
 ## Done
 
@@ -50,12 +50,12 @@ Proposed build order. Adjust as we go. Each section matches the step with the sa
 - ✅ Search
 
 ### 5. Agent
-- [ ] State and structured outputs
-- [ ] classify, retrieve, decide, act nodes
-- [ ] Tools and prompts
-- [ ] Step limit and timeout
-- [ ] Run, tool call, token, cost and latency logging
-- [ ] `/runs` endpoints
+- ✅ State and structured outputs
+- ✅ classify, retrieve, decide, act nodes
+- ✅ Tools and prompts
+- ✅ Step limit and timeout
+- ✅ Run, tool call, token, cost and latency logging
+- ✅ `/runs` endpoints
 
 ### 6. Evaluation
 - [ ] Collect issues
@@ -73,11 +73,11 @@ Proposed build order. Adjust as we go. Each section matches the step with the sa
 
 | Decision | Current state |
 | --- | --- |
-| LLM provider and model | Gemini (`google-genai`, default `gemini-3.8-flash`) installed as a provisional choice |
+| LLM provider and model | Gemini (`google-genai`, tested live with `gemini-3.5-flash-lite`) |
 | Embedding model | `gemini-embedding-2` (768 dimensions via `google-genai`) |
 | Chunking strategy | 60-line windows with 10-line overlap (`retrieval/chunker.py`) |
 | Vector index type | Exact cosine search (no index yet; HNSW later if needed) |
-| Issue categories | bug, feature, question, docs, spam (to confirm) |
+| Issue categories | `bug`, `feature`, `question`, `docs`, `spam` |
 | Queue library | arq, in use since Step 2 (to confirm) |
 
 ## Log
@@ -93,3 +93,4 @@ Proposed build order. Adjust as we go. Each section matches the step with the sa
 - 2026-11-29: Step 3 started: worker, GitHub App client and one comment per run.
 - 2026-11-30: Step 3 complete: retries, fallback and tests. On a real demo repository a new issue got exactly one comment, redelivering it added none, and a forced timeout posted the fallback comment.
 - 2026-12-03: Step 4 retrieval built: `embedder.py`, `Chunk` model and `chunks` migration, `indexer.py`, `search.py`, `scripts/index_repo.py`, and unit tests in `tests/test_retrieval.py`.
+- 2026-12-06: Step 5 complete: agent schemas/state/limits/prompts/tools/nodes/graph, worker logging, `/runs` endpoints, 38 tests passing, and live test on `keerthi-180205/triagebot-demo#6` succeeded (`bug` label + comment, 3 `tool_calls`, 6,810 ms).
