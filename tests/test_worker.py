@@ -9,6 +9,8 @@ from typing import Any, Self
 import pytest
 from arq import Retry
 
+from agent.llm import TokenUsage
+from agent.schemas import Category, Classification, Decision
 from common.github_client import GitHubError, TransientError
 from db import repository
 from worker.fallback import FALLBACK_TEXT
@@ -27,6 +29,35 @@ class FakeSession:
     async def commit(self) -> None:
         return None
 
+    async def execute(self, stmt: Any) -> SimpleNamespace:
+        return SimpleNamespace(all=list)
+
+
+class FakeLLM:
+    """Stand-in for LLMClient returning fixed classification and decision."""
+
+    async def structured(
+        self, *, system: str, user: str, schema: type[Any]
+    ) -> tuple[Any, TokenUsage, str]:
+        if schema is Classification:
+            return (
+                Classification(category=Category.BUG, confidence=0.9, reason="Crash"),
+                TokenUsage(10, 5),
+                "fake-model",
+            )
+        return (
+            Decision(action="ask_for_info", files=[], comment="Please share logs."),
+            TokenUsage(10, 5),
+            "fake-model",
+        )
+
+
+class FakeEmbedder:
+    """Stand-in for Embedder."""
+
+    async def embed_query(self, text: str) -> list[float]:
+        return [0.1] * 768
+
 
 class FakeGitHub:
     """Stand-in for the GitHub client.
@@ -37,7 +68,22 @@ class FakeGitHub:
 
     def __init__(self) -> None:
         self.comments: list[dict[str, str]] = []
+        self.labels: list[list[str]] = []
         self.errors: list[Exception] = []
+
+    async def search_issues(
+        self, installation_id: int, query: str, limit: int = 5
+    ) -> list[dict[str, Any]]:
+        if self.errors:
+            raise self.errors.pop(0)
+        return []
+
+    async def add_labels(
+        self, installation_id: int, repo: str, issue_number: int, labels: list[str]
+    ) -> None:
+        if self.errors:
+            raise self.errors.pop(0)
+        self.labels.append(labels)
 
     async def list_comments(self, installation_id: int, repo: str, issue_number: int) -> list:
         if self.errors:
@@ -56,7 +102,13 @@ class FakeGitHub:
 def run(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
     """One saved run with id 5. The real database queries are replaced to use it."""
     saved = SimpleNamespace(
-        id=5, repo="owner/repo", issue_number=7, installation_id=99, status="queued", error=None
+        id=5,
+        repo="owner/repo",
+        issue_number=7,
+        installation_id=99,
+        status="queued",
+        error=None,
+        input={"title": "App crashes", "body": "Traceback..."},
     )
 
     async def get_run(session: Any, run_id: int) -> Any:
@@ -67,13 +119,19 @@ def run(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
     ) -> None:
         saved.status = status
 
-    async def finish_run(session: Any, run_id: int, status: str, error: str | None = None) -> None:
+    async def finish_run(
+        session: Any, run_id: int, status: str, error: str | None = None, **kwargs: Any
+    ) -> None:
         saved.status = status
         saved.error = error
+
+    async def add_tool_call(session: Any, **kwargs: Any) -> None:
+        return None
 
     monkeypatch.setattr(repository, "get_run", get_run)
     monkeypatch.setattr(repository, "set_run_status", set_run_status)
     monkeypatch.setattr(repository, "finish_run", finish_run)
+    monkeypatch.setattr(repository, "add_tool_call", add_tool_call)
     monkeypatch.setenv("JOB_MAX_TRIES", "3")
     return saved
 
@@ -86,7 +144,13 @@ def github() -> FakeGitHub:
 @pytest.fixture
 def ctx(github: FakeGitHub) -> dict:
     """What arq passes to a job. Change ctx["job_try"] to act like a later attempt."""
-    return {"session_factory": FakeSession, "github": github, "job_try": 1}
+    return {
+        "session_factory": FakeSession,
+        "github": github,
+        "llm": FakeLLM(),
+        "embedder": FakeEmbedder(),
+        "job_try": 1,
+    }
 
 
 async def test_new_run_posts_one_comment(run, github, ctx) -> None:

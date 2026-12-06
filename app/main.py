@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.routes import health, webhook
+from app.routes import health, runs, webhook
 from common.config import get_settings
 from common.logging import setup_logging
 from common.queue import create_redis_pool
@@ -28,3 +28,4 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 app = FastAPI(title="TriageBot", lifespan=lifespan)
 app.include_router(health.router)
 app.include_router(webhook.router)
+app.include_router(runs.router)
