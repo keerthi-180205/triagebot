@@ -52,33 +52,38 @@ async def _timed_tool(
     call: Callable[[], Awaitable[Any]],
     summarize: Callable[[Any], dict[str, Any]],
 ) -> Any:
-    """Run one tool call, time it, and record its outcome in `tool_calls`."""
+    """Run one tool call, time it, and record its outcome in `tool_calls`.
+
+    Each record is committed at once, so it is kept even if the run fails later.
+    """
     started = time.monotonic()
-    try:
-        result = await call()
-    except Exception as exc:
-        latency_ms = int((time.monotonic() - started) * 1000)
+
+    async def record(output_data: dict[str, Any], success: bool) -> None:
         await repository.add_tool_call(
             session,
             run_id=run_id,
             tool=tool,
             input_data=input_data,
-            output_data={"error": repr(exc)},
-            success=False,
-            latency_ms=latency_ms,
+            output_data=output_data,
+            success=success,
+            latency_ms=int((time.monotonic() - started) * 1000),
         )
+        await session.commit()
+
+    try:
+        result = await call()
+    # CancelledError is how the run's time limit stops a tool. It is not an Exception.
+    except (Exception, asyncio.CancelledError) as exc:
+        try:
+            # After a failed query, Postgres accepts nothing more until a rollback.
+            await session.rollback()
+            await record({"error": repr(exc)}, success=False)
+        except Exception:
+            # Never replace the original error: the retry decision depends on its type.
+            logger.exception("Could not record the failed tool call")
         raise
 
-    latency_ms = int((time.monotonic() - started) * 1000)
-    await repository.add_tool_call(
-        session,
-        run_id=run_id,
-        tool=tool,
-        input_data=input_data,
-        output_data=summarize(result),
-        success=True,
-        latency_ms=latency_ms,
-    )
+    await record(summarize(result), success=True)
     return result
 
 

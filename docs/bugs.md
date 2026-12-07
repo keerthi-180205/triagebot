@@ -103,3 +103,9 @@ For each bug: date, symptom, root cause, fix.
 - **Symptom:** run 85 (issue `#5`) ended in `fallback` with `TimeoutError()` and `0` rows in `tool_calls`.
 - **Root cause:** `gemini-3.8-flash` hung waiting for response headers past the 120s timeout (confirmed with a direct 15s test call).
 - **Fix:** switched `LLM_MODEL` in `.env` to `gemini-3.5-flash-lite`, which responded in 1.33s; issue `#6` succeeded end-to-end.
+
+## 2026-12-07: tool calls of failed runs were lost
+
+- **Symptom:** a run that fell back had no rows in `tool_calls`, not even for tools that had succeeded. Found by reading the code, then reproduced on Postgres with a tool error, a database error and a timeout. A tool success rate would have looked like 100%.
+- **Root cause:** each record was only added to the session. The single `commit` came after a successful run.
+- **Fix:** commit each record at once. A failed or timed-out call is rolled back first, then recorded. Checked again on all three cases, with two tests added.

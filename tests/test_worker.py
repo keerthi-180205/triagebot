@@ -3,6 +3,7 @@
 No test here touches real Postgres or GitHub. The worker gets a fake database and a fake GitHub.
 """
 
+import asyncio
 from types import SimpleNamespace
 from typing import Any, Self
 
@@ -18,7 +19,11 @@ from worker.jobs import triage_issue
 
 
 class FakeSession:
-    """Stand-in for a database session."""
+    """Stand-in for a database session. A tool call is kept only if it is committed."""
+
+    def __init__(self, saved: list[dict[str, Any]] | None = None) -> None:
+        self.saved = [] if saved is None else saved
+        self.pending: list[dict[str, Any]] = []
 
     async def __aenter__(self) -> Self:
         return self
@@ -27,7 +32,11 @@ class FakeSession:
         return None
 
     async def commit(self) -> None:
-        return None
+        self.saved.extend(self.pending)
+        self.pending.clear()
+
+    async def rollback(self) -> None:
+        self.pending.clear()
 
     async def execute(self, stmt: Any) -> SimpleNamespace:
         return SimpleNamespace(all=list)
@@ -109,6 +118,7 @@ def run(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
         status="queued",
         error=None,
         input={"title": "App crashes", "body": "Traceback..."},
+        tool_calls=[],  # tool calls that were committed
     )
 
     async def get_run(session: Any, run_id: int) -> Any:
@@ -125,8 +135,8 @@ def run(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
         saved.status = status
         saved.error = error
 
-    async def add_tool_call(session: Any, **kwargs: Any) -> None:
-        return None
+    async def add_tool_call(session: FakeSession, **kwargs: Any) -> None:
+        session.pending.append(kwargs)
 
     monkeypatch.setattr(repository, "get_run", get_run)
     monkeypatch.setattr(repository, "set_run_status", set_run_status)
@@ -142,10 +152,10 @@ def github() -> FakeGitHub:
 
 
 @pytest.fixture
-def ctx(github: FakeGitHub) -> dict:
+def ctx(run: SimpleNamespace, github: FakeGitHub) -> dict:
     """What arq passes to a job. Change ctx["job_try"] to act like a later attempt."""
     return {
-        "session_factory": FakeSession,
+        "session_factory": lambda: FakeSession(run.tool_calls),
         "github": github,
         "llm": FakeLLM(),
         "embedder": FakeEmbedder(),
@@ -209,3 +219,34 @@ async def test_run_is_failed_when_fallback_also_fails(run, github, ctx) -> None:
 
     assert run.status == "failed"
     assert github.comments == []
+
+
+async def test_failed_tool_call_is_saved(run, github, ctx) -> None:
+    """A failing run keeps its records, so the tool success rate can be measured."""
+    github.errors = [GitHubError("404")]
+
+    await triage_issue(ctx, 5)
+
+    assert [(c["tool"], c["success"]) for c in run.tool_calls] == [
+        ("search_code", True),
+        ("get_issue_history", False),
+    ]
+    assert "404" in run.tool_calls[-1]["output_data"]["error"]
+
+
+async def test_timed_out_tool_call_is_saved(
+    run, github, ctx, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The time limit stops a tool with CancelledError, which must be recorded too."""
+
+    async def hang(*args: Any, **kwargs: Any) -> None:
+        await asyncio.sleep(30)
+
+    monkeypatch.setattr(github, "search_issues", hang)
+    monkeypatch.setenv("AGENT_TIMEOUT_S", "1")
+
+    await triage_issue(ctx, 5)
+
+    assert run.status == "fallback"
+    assert run.tool_calls[-1]["tool"] == "get_issue_history"
+    assert run.tool_calls[-1]["success"] is False
