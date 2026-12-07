@@ -45,3 +45,41 @@ def recall(truth: list[str], predicted: list[str], label: str) -> float:
     if bottom == 0:
         return 0.0
     return top / bottom
+
+
+def f1(truth: list[str], predicted: list[str], label: str) -> float:
+    """One score from precision and recall. It stays low if either is low."""
+    p = precision(truth, predicted, label)
+    r = recall(truth, predicted, label)
+    if p + r == 0:
+        return 0.0
+    return 2 * p * r / (p + r)
+
+
+def macro_f1(truth: list[str], predicted: list[str], labels: list[str]) -> float:
+    """Average F1 over all categories, so rare ones count as much as common ones."""
+
+    if not labels:
+        return 0.0
+    scores = [f1(truth, predicted, label) for label in labels]
+    return sum(scores) / len(labels)
+
+
+def hit_rate(retrieved: list[list[str]], relevant: list[list[str]], k: int = 5) -> float:
+    """Share of issues where a file the fix changed is among the top k search results.
+
+    retrieved  for each issue, the paths search returned, best first
+    relevant   for each issue, the files the fix changed (empty if unknown)
+    """
+    hits = 0
+    counted = 0
+
+    for ret, rel in zip(retrieved, relevant, strict=True):
+        if not rel:
+            continue
+        counted += 1
+        if set(ret[:k]) & set(rel):
+            hits += 1
+    if counted == 0:
+        return 0.0
+    return hits / counted
