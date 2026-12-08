@@ -4,7 +4,7 @@ Last updated: 2026-12-08
 
 ## Current stage
 
-Steps 1 (Foundation), 2 (Webhook service), 3 (Worker and GitHub), 4 (Retrieval), and 5 (Agent) are complete. Step 6 (Evaluation) is done for classification: see [docs/evaluation.md](docs/evaluation.md). Retrieval is not measured. Next: Step 7 (Ship).
+Steps 1 (Foundation), 2 (Webhook service), 3 (Worker and GitHub), 4 (Retrieval), and 5 (Agent) are complete. Step 6 (Evaluation) is done for classification: see [docs/evaluation.md](docs/evaluation.md). Retrieval is not measured. Step 7 (Ship) is done except deploying online.
 
 Opening an issue in a repository with the app installed runs the LangGraph agent (`classify` → `retrieve` → `decide` → `act`), applies a category label and comment, and logs `tool_calls`, tokens, and latency to PostgreSQL.
 
@@ -66,8 +66,9 @@ Proposed build order. Adjust as we go. Each section matches the step with the sa
 - [ ] Retrieval hit rate@5
 
 ### 7. Ship
-- [ ] Dockerfile
-- [ ] Deploy, demo repository, demo video or GIF
+- ✅ Dockerfile and Compose services for the web app and worker
+- ✅ Demo repository and demo GIF
+- [ ] Deploy online (optional)
 - ✅ README with measured results (revisit after shipping)
 
 ## Open decisions
@@ -96,3 +97,4 @@ Proposed build order. Adjust as we go. Each section matches the step with the sa
 - 2026-12-03: Step 4 retrieval built: `embedder.py`, `Chunk` model and `chunks` migration, `indexer.py`, `search.py`, `scripts/index_repo.py`, and unit tests in `tests/test_retrieval.py`.
 - 2026-12-06: Step 5 complete: agent schemas/state/limits/prompts/tools/nodes/graph, worker logging, `/runs` endpoints, 38 tests passing, and live test on `keerthi-180205/triagebot-demo#6` succeeded (`bug` label + comment, 3 `tool_calls`, 6,810 ms).
 - 2026-12-08: Classification evaluated: 114 labelled issues, 89.3% accuracy and 0.83 macro F1 on 56 held-out issues. Details and limits in `docs/evaluation.md`.
+- 2026-12-08: Web app and worker run in Docker. A live test labelled a demo issue; it also showed two bugs (the issue returned as its own past issue, and no retry when Gemini was busy), both fixed.

@@ -2,7 +2,7 @@
 
 A GitHub App that triages new issues. It classifies each one, searches the repository for related code, adds a label and, when useful, posts a short comment.
 
-> **Status:** works locally against real GitHub, and the classifier has been evaluated. It is not containerised or deployed yet. See [PROGRESS.md](PROGRESS.md).
+> **Status:** works locally against real GitHub, and the classifier has been evaluated. It runs with Docker Compose. It is not deployed online. See [PROGRESS.md](PROGRESS.md).
 
 ## Problem
 
