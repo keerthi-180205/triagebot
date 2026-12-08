@@ -100,7 +100,7 @@ python3 -c "import secrets; print(secrets.token_hex(32))"
 Start Postgres (with pgvector) and Redis:
 
 ```bash
-docker compose up -d
+docker compose up -d postgres redis
 ```
 
 Create the database tables:
@@ -152,6 +152,30 @@ ngrok http 8000
 ```
 
 `DRY_RUN=true` posts nothing. Set it to `false` to post real labels and comments. Restart the web app and the worker after changing `.env`. Stop the tunnel when you finish.
+
+## Run everything with Docker
+
+Instead of starting the web app and worker yourself, Compose can run all four services. Fill in `.env` first, and set `GITHUB_PRIVATE_KEY_PATH` to the full path of your key. The containers read it from there.
+
+```bash
+docker compose build
+```
+
+```bash
+docker compose run --rm api alembic upgrade head
+```
+
+```bash
+docker compose up -d
+```
+
+Index a repository from inside Docker:
+
+```bash
+docker compose run --rm api python -m scripts.index_repo owner/name
+```
+
+Watch the logs with `docker compose logs -f api worker`, and stop everything with `docker compose down`. You still need a tunnel for GitHub to reach your machine.
 
 ## Run the evaluation
 

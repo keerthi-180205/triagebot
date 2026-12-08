@@ -24,5 +24,34 @@ services:
       interval: 5s
       retries: 10
 
+  api:
+    build: .
+    image: triagebot
+    env_file: .env
+    # These replace the values in .env: inside Docker, services reach each other by name.
+    environment: &internal
+      DATABASE_URL: postgresql+asyncpg://triagebot:triagebot@postgres:5432/triagebot
+      REDIS_URL: redis://redis:6379/0
+      GITHUB_PRIVATE_KEY_PATH: /run/secrets/github-app.pem
+    # The key stays on your machine; the container can only read it.
+    volumes: &key
+      - ${GITHUB_PRIVATE_KEY_PATH:-/dev/null}:/run/secrets/github-app.pem:ro
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on: &ready
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  worker:
+    image: triagebot
+    build: .
+    command: arq worker.main.WorkerSettings
+    env_file: .env
+    environment: *internal
+    volumes: *key
+    depends_on: *ready
+
 volumes:
   pgdata:
