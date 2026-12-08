@@ -1,0 +1,13 @@
+# Secrets: never put these inside an image. "**/" means in any folder.
+**/.env
+**/.env.*
+**/*.pem
+
+# Not needed to run the bot
+.git
+.venv
+**/__pycache__
+.pytest_cache
+.ruff_cache
+AGENTS.md
+docs/TriageBot Project Documentation.md
