@@ -1,0 +1,548 @@
+{
+  "date": "2026-12-08T21:55:53",
+  "git_commit": "12c93f3",
+  "model": "gemini-3.5-flash-lite",
+  "prompt_sha256": "d6203437951e",
+  "split": "test",
+  "limit": null,
+  "input_tokens": 42018,
+  "output_tokens": 3188,
+  "scores": {
+    "total": 56,
+    "answered": 56,
+    "accuracy": 0.8928571428571429,
+    "macro_f1": 0.8313615608136156,
+    "per_label": {
+      "bug": {
+        "count": 35,
+        "precision": 0.8947368421052632,
+        "recall": 0.9714285714285714,
+        "f1": 0.9315068493150684
+      },
+      "feature": {
+        "count": 7,
+        "precision": 0.8,
+        "recall": 0.5714285714285714,
+        "f1": 0.6666666666666666
+      },
+      "docs": {
+        "count": 6,
+        "precision": 0.8,
+        "recall": 0.6666666666666666,
+        "f1": 0.7272727272727272
+      },
+      "spam": {
+        "count": 8,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    }
+  },
+  "results": [
+    {
+      "repo": "pallets/click",
+      "number": 3843,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 1.0,
+      "reason": "The issue describes a clear unintended behavior where an environment variable with multiple=True and nargs>1 silently drops incomplete trailing tokens instead of raising an error, including a reproduction script and expected behavior.",
+      "seconds": 21.09
+    },
+    {
+      "repo": "psf/requests",
+      "number": 7335,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 1.0,
+      "reason": "The issue describes a security/validation flaw where a function fails to reject forbidden null bytes and ASCII control characters according to RFC specifications, leading to incorrect behavior.",
+      "seconds": 1.44
+    },
+    {
+      "repo": "pallets/click",
+      "number": 3893,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 1.0,
+      "reason": "The issue describes a case where click.Path.to_info_dict() incorrectly omits configuration attributes, includes reproduction steps, and even provides a root cause analysis and proposed fix.",
+      "seconds": 11.98
+    },
+    {
+      "repo": "pallets/flask",
+      "number": 6123,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 0.99,
+      "reason": "The issue details a specific flaw where an abandoned generator leaves the application context current on a worker thread, causing subsequent requests to skip teardown_appcontext, including reproduction steps and expected versus actual behavior.",
+      "seconds": 31.2
+    },
+    {
+      "repo": "pallets/click",
+      "number": 3892,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 1.0,
+      "reason": "The issue describes a crash (TypeError) when passing an empty sequence to HelpFormatter.write_dl, provides a reproduction case, root cause analysis, and a proposed fix, which clearly indicates a bug in the code.",
+      "seconds": 9.51
+    },
+    {
+      "repo": "pallets/click",
+      "number": 3760,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 0.95,
+      "reason": "The issue describes an incorrect usage display where COMMAND is shown instead of [COMMAND] for an optional subcommand, which is a bug in the formatting logic.",
+      "seconds": 8.3
+    },
+    {
+      "repo": "pallets/flask",
+      "number": 6171,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 0.95,
+      "reason": "The issue describes an unexpected behavior where register_blueprint silently ignores the host option, leading to silent failures or incorrect routing, which qualifies as a bug.",
+      "seconds": 17.09
+    },
+    {
+      "repo": "pallets/click",
+      "number": 3832,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 1.0,
+      "reason": "The issue describes a security vulnerability (terminal escape-sequence injection) where untrusted input is interpolated raw into error messages, leading to improper behavior and potential spoofing risks, complete with details and a PoC.",
+      "seconds": 6.03
+    },
+    {
+      "repo": "pallets/click",
+      "number": 3841,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 1.0,
+      "reason": "The issue describes unexpected behavior where count=True ignores non-zero defaults and counts from zero instead, includes a minimal reproducible example, and points to the specific root cause in the source code.",
+      "seconds": 1.41
+    },
+    {
+      "repo": "psf/requests",
+      "number": 7611,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 1.0,
+      "reason": "The issue describes a factual error and incorrect mapping in status_codes.py where status code 102 is wrongly mapped to 'early-hints' instead of 103, along with an attribute access failure.",
+      "seconds": 12.4
+    },
+    {
+      "repo": "pallets/flask",
+      "number": 6054,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 1.0,
+      "reason": "The issue describes an unexpected behavior where overriding a blueprint name with a dot bypasses validation, leading to incorrect execution of parent callbacks.",
+      "seconds": 1.77
+    },
+    {
+      "repo": "pallets/flask",
+      "number": 6143,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 0.99,
+      "reason": "The issue describes unexpected behavior where a URL rule remains registered even after an endpoint conflict error is raised, leading to incorrect routing.",
+      "seconds": 3.23
+    },
+    {
+      "repo": "pallets/click",
+      "number": 3895,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 1.0,
+      "reason": "The issue describes a clear implementation error where Choice.shell_complete uses lower() instead of casefold(), causing Unicode case-folding mismatches under case_sensitive=False, complete with reproduction steps and a proposed fix.",
+      "seconds": 11.93
+    },
+    {
+      "repo": "pallets/click",
+      "number": 3824,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 1.0,
+      "reason": "The issue details a specific implementation error in the atomic file writing functionality where a failed chmod leaks file descriptors and a path-based chmod introduces a symlink vulnerability, accompanied by reproduction steps.",
+      "seconds": 3.05
+    },
+    {
+      "repo": "psf/requests",
+      "number": 7442,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 0.95,
+      "reason": "The issue reports a regression in type hints causing an unexpected mypy warning for standard dictionary headers in requests 2.34.1 compared to previous versions.",
+      "seconds": 10.96
+    },
+    {
+      "repo": "pallets/click",
+      "number": 3732,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 1.0,
+      "reason": "The issue describes a regression where echo_via_pager on Windows fails with a PermissionError and TypeError since version 8.4.0.",
+      "seconds": 14.38
+    },
+    {
+      "repo": "pallets/flask",
+      "number": 6187,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 0.98,
+      "reason": "The issue describes unexpected behavior where replacing a JSON tag with force=True leaves the old tag in the order list, causing serialization and deserialization mismatches and errors.",
+      "seconds": 7.36
+    },
+    {
+      "repo": "pallets/flask",
+      "number": 6182,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 1.0,
+      "reason": "The issue describes unexpected behavior where an exception in a signal receiver leaves the application context active, complete with a bug description, steps to reproduce, minimal reproducible example, and expected versus actual behavior.",
+      "seconds": 20.45
+    },
+    {
+      "repo": "pallets/flask",
+      "number": 6119,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 1.0,
+      "reason": "The issue describes an uncaught TypeError occurring during configuration loading when scalar and nested keys share a prefix, complete with reproduction steps, expected behavior, and code references.",
+      "seconds": 1.57
+    },
+    {
+      "repo": "pallets/flask",
+      "number": 6071,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 1.0,
+      "reason": "The issue describes a collection-time crash and ImportError caused by changes in pytest 9.1, where a private attribute was removed, causing tests to fail.",
+      "seconds": 29.04
+    },
+    {
+      "repo": "pallets/click",
+      "number": 3891,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 1.0,
+      "reason": "The issue describes an incorrect behavior where wrap_text collapses paragraphs if blank lines contain whitespace, complete with steps to reproduce, root cause analysis, and a proposed fix.",
+      "seconds": 17.6
+    },
+    {
+      "repo": "pallets/click",
+      "number": 3831,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 1.0,
+      "reason": "The issue describes a misconfiguration in tox and workflow files where nightly stress tests fail to execute because they inherit the wrong options and run the normal test suite instead, which is unintended behavior.",
+      "seconds": 15.95
+    },
+    {
+      "repo": "pallets/click",
+      "number": 3759,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 0.95,
+      "reason": "The issue title and body explicitly state they are fixing a bug where an environment variable name is incorrectly shown in an error hint.",
+      "seconds": 1.2
+    },
+    {
+      "repo": "pallets/click",
+      "number": 3885,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 0.95,
+      "reason": "The issue describes an unintended behavior where parameter callbacks are executed during shell completion, accompanied by a minimal reproduction script demonstrating the flaw.",
+      "seconds": 7.23
+    },
+    {
+      "repo": "psf/requests",
+      "number": 7456,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 1.0,
+      "reason": "The issue describes an unexpected runtime NameError caused by type hints referencing conditionally imported names after version 2.34.0, complete with a minimal reproducer and impact analysis.",
+      "seconds": 2.27
+    },
+    {
+      "repo": "pallets/flask",
+      "number": 6093,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 0.95,
+      "reason": "The issue reports that IPv6 addresses are parsed incorrectly due to improper string partitioning on colons, which breaks functionality and provides code examples and tests to reproduce the error.",
+      "seconds": 2.74
+    },
+    {
+      "repo": "psf/requests",
+      "number": 7605,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 0.99,
+      "reason": "The issue describes an unexpected behavior where cookies are silently omitted when the URL contains credentials, accompanied by expected versus actual results and reproduction steps.",
+      "seconds": 10.23
+    },
+    {
+      "repo": "psf/requests",
+      "number": 7276,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 0.9,
+      "reason": "The issue reports a security vulnerability (CVE) in a dependency that needs to be resolved by upgrading, which represents a software bug or vulnerability to fix.",
+      "seconds": 9.2
+    },
+    {
+      "repo": "pallets/flask",
+      "number": 6177,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 1.0,
+      "reason": "The issue describes an unhandled TypeError crash when loading prefixed environment variables with conflicting scalar and nested keys, accompanied by reproduction steps and expected behavior.",
+      "seconds": 10.86
+    },
+    {
+      "repo": "pallets/click",
+      "number": 3740,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 1.0,
+      "reason": "The issue describes an incorrect return type and an unexpected TypeError when writing text to the pager file on Windows due to mode 'wb' instead of 'w', and even provides a proposed fix and PR link.",
+      "seconds": 17.92
+    },
+    {
+      "repo": "pallets/flask",
+      "number": 6186,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 1.0,
+      "reason": "The issue describes a regression where Flask.__init_subclass__ fails to call super().__init_subclass__(), breaking cooperative multiple inheritance and silently ignoring unknown keyword arguments, accompanied by a reproducible code example and proposed fix.",
+      "seconds": 37.48
+    },
+    {
+      "repo": "psf/requests",
+      "number": 7615,
+      "truth": "bug",
+      "predicted": "feature",
+      "confidence": 0.9,
+      "reason": "The issue proposes a new code change and fix for a specific behavior regarding Proxy-Authorization headers, complete with a description of proposed behavior and tests.",
+      "seconds": 25.5
+    },
+    {
+      "repo": "pallets/click",
+      "number": 3888,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 0.9,
+      "reason": "The issue describes a flaw where click.Path ignores the provided path_type when performing sanity checks, leading to incorrect behavior with non-local paths like S3.",
+      "seconds": 17.28
+    },
+    {
+      "repo": "pallets/flask",
+      "number": 6068,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 0.95,
+      "reason": "The issue describes unexpected behavior where certain Flask startup outputs are not being redirected to the configured log file, which indicates a bug in logging behavior.",
+      "seconds": 7.52
+    },
+    {
+      "repo": "pallets/click",
+      "number": 3802,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 1.0,
+      "reason": "The issue describes an unhandled exception and potential race condition when hitting Ctrl-C during click.prompt(), complete with traceback and environment details.",
+      "seconds": 15.19
+    },
+    {
+      "repo": "pallets/click",
+      "number": 3766,
+      "truth": "docs",
+      "predicted": "docs",
+      "confidence": 0.95,
+      "reason": "The issue points out that docs/contributing.md references a CI workflow file that was previously removed, and discusses whether the documentation needs to be updated.",
+      "seconds": 16.15
+    },
+    {
+      "repo": "pallets/flask",
+      "number": 6170,
+      "truth": "docs",
+      "predicted": "docs",
+      "confidence": 1.0,
+      "reason": "The issue explicitly discusses a documentation gap for the new Flask 3.2 app.query route shortcut and proposes a documentation-only update.",
+      "seconds": 9.43
+    },
+    {
+      "repo": "psf/requests",
+      "number": 7359,
+      "truth": "docs",
+      "predicted": "bug",
+      "confidence": 0.95,
+      "reason": "The issue describes unintended behavior where the sidebar is completely hidden on mobile layouts due to a CSS rule, and even proposes a specific fix, indicating a bug in the styling.",
+      "seconds": 9.61
+    },
+    {
+      "repo": "psf/requests",
+      "number": 7353,
+      "truth": "docs",
+      "predicted": "docs",
+      "confidence": 0.95,
+      "reason": "The issue discusses a navigation problem within the documentation pages and references specific documentation configuration files and templates to add a link back to the home page.",
+      "seconds": 9.13
+    },
+    {
+      "repo": "psf/requests",
+      "number": 7459,
+      "truth": "docs",
+      "predicted": "bug",
+      "confidence": 1.0,
+      "reason": "The issue describes a formatting mistake in a docstring (missing indentation) causing Sphinx documentation builds to fail with warnings and errors, which is a behavioral bug in the codebase.",
+      "seconds": 1.77
+    },
+    {
+      "repo": "pallets/flask",
+      "number": 6175,
+      "truth": "docs",
+      "predicted": "docs",
+      "confidence": 1.0,
+      "reason": "The issue points out incorrect code examples within the documentation file docs/errorhandling.rst and provides specific details on how to fix them.",
+      "seconds": 2.12
+    },
+    {
+      "repo": "pallets/flask",
+      "number": 6184,
+      "truth": "feature",
+      "predicted": "feature",
+      "confidence": 0.95,
+      "reason": "The user is proposing a new enhancement/hardening patch with tests to validate session cookie name prefixes and partitioned requirements, raising a RuntimeError when configurations break RFC rules.",
+      "seconds": 16.41
+    },
+    {
+      "repo": "pallets/click",
+      "number": 3890,
+      "truth": "feature",
+      "predicted": "feature",
+      "confidence": 0.85,
+      "reason": "The issue proposes adding a new test for environment variable priority behavior, which is an enhancement to the test suite.",
+      "seconds": 9.17
+    },
+    {
+      "repo": "pallets/click",
+      "number": 3788,
+      "truth": "feature",
+      "predicted": "feature",
+      "confidence": 0.95,
+      "reason": "The issue requests new functionality to support the hidden parameter on click arguments, similar to existing support for options.",
+      "seconds": 7.2
+    },
+    {
+      "repo": "psf/requests",
+      "number": 7558,
+      "truth": "feature",
+      "predicted": "feature",
+      "confidence": 1.0,
+      "reason": "The issue explicitly requests a new feature to add native support for the HTTP QUERY method to the library.",
+      "seconds": 19.69
+    },
+    {
+      "repo": "pallets/click",
+      "number": 3718,
+      "truth": "feature",
+      "predicted": "bug",
+      "confidence": 0.85,
+      "reason": "The issue points out a missing test coverage for a core method in a utility file that could break debug output and suggests a fix to ensure code quality.",
+      "seconds": 8.25
+    },
+    {
+      "repo": "pallets/flask",
+      "number": 6180,
+      "truth": "feature",
+      "predicted": "bug",
+      "confidence": 0.8,
+      "reason": "The issue points out dead code/unused variable in the source files, which represents minor code cleanup often handled as a bug or maintenance fix.",
+      "seconds": 36.07
+    },
+    {
+      "repo": "psf/requests",
+      "number": 7284,
+      "truth": "feature",
+      "predicted": "docs",
+      "confidence": 0.9,
+      "reason": "The issue discusses a confusing dependency warning and suggests clarifying the documentation or the warning message itself for better understanding.",
+      "seconds": 18.87
+    },
+    {
+      "repo": "psf/requests",
+      "number": 7299,
+      "truth": "spam",
+      "predicted": "spam",
+      "confidence": 1.0,
+      "reason": "The issue is an automated promotional post by an AI agent advertising freelance code review services and external portfolio links.",
+      "seconds": 2.02
+    },
+    {
+      "repo": "pallets/flask",
+      "number": 6160,
+      "truth": "spam",
+      "predicted": "spam",
+      "confidence": 0.95,
+      "reason": "The issue title and body contain gibberish and a test phrase typical of automated spam tests.",
+      "seconds": 20.05
+    },
+    {
+      "repo": "psf/requests",
+      "number": 7624,
+      "truth": "spam",
+      "predicted": "spam",
+      "confidence": 0.95,
+      "reason": "The issue body contains promotional links, an email, and repository references unrelated to a bug, feature, question, or documentation update.",
+      "seconds": 4.12
+    },
+    {
+      "repo": "psf/requests",
+      "number": 7654,
+      "truth": "spam",
+      "predicted": "spam",
+      "confidence": 0.8,
+      "reason": "The issue title and body contain only test content with no actual problem description or request.",
+      "seconds": 14.67
+    },
+    {
+      "repo": "pallets/click",
+      "number": 3925,
+      "truth": "spam",
+      "predicted": "spam",
+      "confidence": 1.0,
+      "reason": "The issue body indicates it was opened by mistake while troubleshooting and is just noise.",
+      "seconds": 1.9
+    },
+    {
+      "repo": "psf/requests",
+      "number": 7623,
+      "truth": "spam",
+      "predicted": "spam",
+      "confidence": 1.0,
+      "reason": "The issue title and body contain meaningless test text and gibberish.",
+      "seconds": 7.99
+    },
+    {
+      "repo": "pallets/click",
+      "number": 3875,
+      "truth": "spam",
+      "predicted": "spam",
+      "confidence": 1.0,
+      "reason": "The issue is an accidental test or probe explicitly requested to be ignored, containing no bug report, feature request, question, or documentation issue.",
+      "seconds": 6.15
+    },
+    {
+      "repo": "pallets/flask",
+      "number": 6059,
+      "truth": "spam",
+      "predicted": "spam",
+      "confidence": 0.95,
+      "reason": "The issue is a project showcase and self-promotion of an external repository rather than a bug report, feature request, question, or documentation update for this specific project.",
+      "seconds": 12.13
+    }
+  ]
+}
