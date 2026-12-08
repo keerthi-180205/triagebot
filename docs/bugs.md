@@ -115,3 +115,9 @@ For each bug: date, symptom, root cause, fix.
 - **Symptom:** triaging `triagebot-demo` issue `#7`, `get_issue_history` returned `#7` itself, with `created_before` empty. Found by reading the run's `tool_calls`.
 - **Root cause:** the webhook saved only the title and body, so the worker never had the issue's date and searched all issues. Tests passed because they put `created_at` into the state by hand.
 - **Fix:** save `created_at` in the webhook, and drop the current issue number from the results. Two tests added.
+
+## 2026-12-08: a busy Gemini was not retried
+
+- **Symptom:** `triagebot-demo` issue `#8` got the fallback comment after a single `503 UNAVAILABLE` from Gemini.
+- **Root cause:** the worker retries only `TransientError`, which just the GitHub client raised. Gemini failures were plain errors.
+- **Fix:** Gemini calls that fail with 429 or a 5xx server code now raise a `TransientError` too. The worker retries them, and posts the fallback only after the last try.

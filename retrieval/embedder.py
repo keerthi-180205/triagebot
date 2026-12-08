@@ -4,6 +4,7 @@ from google import genai
 from google.genai import types
 
 from common.config import Settings
+from common.errors import TransientError, is_temporary
 from retrieval.chunker import CodeChunk
 
 EMBEDDING_MODEL = "gemini-embedding-2"
@@ -15,6 +16,10 @@ BATCH_SIZE = 50
 
 class EmbedderError(Exception):
     """Raised when the embedding API fails or returns unexpected output."""
+
+
+class TransientEmbedderError(EmbedderError, TransientError):
+    """The API was busy or rate limited, so the job should be tried again."""
 
 
 class Embedder:
@@ -52,7 +57,8 @@ class Embedder:
                     config=self.config,
                 )
             except Exception as exc:
-                raise EmbedderError(f"Gemini embed_content failed: {exc}") from exc
+                error = TransientEmbedderError if is_temporary(exc) else EmbedderError
+                raise error(f"Gemini embed_content failed: {exc}") from exc
 
             embeddings = response.embeddings or []
             if len(embeddings) != len(batch):
@@ -75,7 +81,8 @@ class Embedder:
                 config=self.config,
             )
         except Exception as exc:
-            raise EmbedderError(f"Gemini embed_content failed: {exc}") from exc
+            error = TransientEmbedderError if is_temporary(exc) else EmbedderError
+            raise error(f"Gemini embed_content failed: {exc}") from exc
 
         embeddings = response.embeddings or []
         if len(embeddings) != 1:

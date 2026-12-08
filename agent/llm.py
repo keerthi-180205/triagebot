@@ -9,6 +9,7 @@ from google.genai import types
 from pydantic import BaseModel
 
 from common.config import Settings
+from common.errors import TransientError, is_temporary
 
 T = TypeVar("T", bound=BaseModel)
 
@@ -20,6 +21,10 @@ PRICE_TABLE: dict[str, tuple[Decimal, Decimal]] = {
 
 class LLMError(Exception):
     """Raised when the LLM call fails or returns unusable output."""
+
+
+class TransientLLMError(LLMError, TransientError):
+    """The LLM was busy or rate limited, so the job should be tried again."""
 
 
 @dataclass(frozen=True)
@@ -62,7 +67,8 @@ class LLMClient:
                 model=self.model, contents=user, config=config
             )
         except Exception as exc:
-            raise LLMError(f"Failed to generate content: {exc}") from exc
+            error = TransientLLMError if is_temporary(exc) else LLMError
+            raise error(f"Failed to generate content: {exc}") from exc
         if not isinstance(response.parsed, schema):
             raise LLMError("Gemini returned no parsed output")
         usage = response.usage_metadata

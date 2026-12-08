@@ -17,6 +17,7 @@ import httpx
 import jwt
 
 from common.config import Settings
+from common.errors import TransientError
 
 logger = logging.getLogger(__name__)
 
@@ -25,10 +26,6 @@ API_URL = "https://api.github.com"
 
 class GitHubError(Exception):
     """GitHub refused the request. Trying again will not help."""
-
-
-class TransientError(Exception):
-    """A temporary problem (network, rate limit, server error). Worth retrying."""
 
 
 def app_jwt(app_id: str, private_key: str) -> str:
