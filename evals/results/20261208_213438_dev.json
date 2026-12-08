@@ -1,0 +1,566 @@
+{
+  "date": "2026-12-08T21:34:38",
+  "git_commit": "871f95e",
+  "model": "gemini-3.5-flash-lite",
+  "prompt_sha256": "26c43185fe45",
+  "split": "dev",
+  "limit": null,
+  "input_tokens": 51846,
+  "output_tokens": 3369,
+  "scores": {
+    "total": 58,
+    "answered": 58,
+    "accuracy": 0.9310344827586207,
+    "macro_f1": 0.9570707070707071,
+    "per_label": {
+      "bug": {
+        "count": 35,
+        "precision": 1.0,
+        "recall": 0.8857142857142857,
+        "f1": 0.9393939393939393
+      },
+      "feature": {
+        "count": 8,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "docs": {
+        "count": 6,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "spam": {
+        "count": 8,
+        "precision": 0.8,
+        "recall": 1.0,
+        "f1": 0.888888888888889
+      }
+    }
+  },
+  "results": [
+    {
+      "repo": "psf/requests",
+      "number": 7600,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 0.95,
+      "reason": "The issue reports incorrect type annotations in psf/requests where HTTPError.response is typed as Response | None but is never None, causing type-checking errors in user code.",
+      "seconds": 8.11
+    },
+    {
+      "repo": "pallets/click",
+      "number": 3887,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 0.95,
+      "reason": "The issue describes unexpected behavior where existing ANSI escape codes in strings interfere with Click's style and secho functions, providing a reproduction script and expected versus actual results.",
+      "seconds": 3.96
+    },
+    {
+      "repo": "pallets/click",
+      "number": 3923,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 1.0,
+      "reason": "The issue describes a bug in click.Choice where unhashable objects like dataclasses cause a TypeError during command parsing and help output, accompanied by a minimal reproducible example.",
+      "seconds": 18.72
+    },
+    {
+      "repo": "psf/requests",
+      "number": 7432,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 1.0,
+      "reason": "The issue describes a regression in psf/requests version 2.34.0 where stream detection changes break file-like wrappers using attribute delegation, causing body rewinding failures on redirects.",
+      "seconds": 3.64
+    },
+    {
+      "repo": "psf/requests",
+      "number": 7465,
+      "truth": "bug",
+      "predicted": "question",
+      "confidence": 0.9,
+      "reason": "The issue describes a discrepancy between running a script in a debugger versus the command line, which usually points to environment differences, headers, working directory, or session state rather than a bug in psf/requests itself.",
+      "seconds": 2.58
+    },
+    {
+      "repo": "psf/requests",
+      "number": 7358,
+      "truth": "bug",
+      "predicted": "spam",
+      "confidence": 1.0,
+      "reason": "The issue is a promotional report and scan output for an external tool (HefestoAI) rather than a genuine bug report, feature request, or question regarding psf/requests.",
+      "seconds": 5.04
+    },
+    {
+      "repo": "psf/requests",
+      "number": 7633,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 0.95,
+      "reason": "The issue describes a regression in psf/requests version 2.34.0 where cookie jar type checks fail due to inconsistent CookieJar imports between modules, causing a ValueError in specific environments.",
+      "seconds": 4.83
+    },
+    {
+      "repo": "pallets/click",
+      "number": 3731,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 1.0,
+      "reason": "The issue describes a regression in click 8.4.0 where echo_via_pager on Windows fails with a PermissionError masking a TypeError due to incorrect handling of temporary files, complete with reproduction steps and a suggested fix.",
+      "seconds": 6.51
+    },
+    {
+      "repo": "psf/requests",
+      "number": 7592,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 0.95,
+      "reason": "The issue points out an inconsistency in the encoding handling within requests/auth.py compared to RFC 7617, which is a bug report regarding HTTP Basic Auth implementation.",
+      "seconds": 4.54
+    },
+    {
+      "repo": "pallets/flask",
+      "number": 6139,
+      "truth": "bug",
+      "predicted": "question",
+      "confidence": 0.85,
+      "reason": "The issue describes standard designed features of Flask (such as loading configuration from Python files using exec and path resolution via root_path) while framing them as security vulnerabilities, which is best addressed as a question or clarification about security design.",
+      "seconds": 9.3
+    },
+    {
+      "repo": "pallets/flask",
+      "number": 6114,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 0.95,
+      "reason": "The issue describes a behavior where jsonify emits invalid JSON for NaN and Infinity due to DefaultJSONProvider not disabling allow_nan by default, leading to client parsing errors, and suggests improvements or configuration options.",
+      "seconds": 4.15
+    },
+    {
+      "repo": "pallets/click",
+      "number": 3881,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 1.0,
+      "reason": "The issue describes a discrepancy where click.Path.to_info_dict() and PathInfoDict omit certain attributes (resolve_path and executable), which is an unintended omission/bug in the existing functionality.",
+      "seconds": 3.89
+    },
+    {
+      "repo": "psf/requests",
+      "number": 7324,
+      "truth": "bug",
+      "predicted": "spam",
+      "confidence": 1.0,
+      "reason": "This is an automated vulnerability scan report generated by a third-party bot, which is classified as spam.",
+      "seconds": 10.61
+    },
+    {
+      "repo": "psf/requests",
+      "number": 7607,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 0.9,
+      "reason": "The issue describes a security vulnerability (SSRF) regarding how redirects are handled in src/requests/sessions.py, which falls under bug reporting.",
+      "seconds": 4.39
+    },
+    {
+      "repo": "pallets/flask",
+      "number": 6172,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 1.0,
+      "reason": "The issue describes an omission in the Flask subclass shim for version 3.2 where update_template_context was missed, causing a TypeError instead of a deprecation warning, which is a bug in the codebase.",
+      "seconds": 7.17
+    },
+    {
+      "repo": "pallets/flask",
+      "number": 6183,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 1.0,
+      "reason": "The issue describes an incorrect behavior where assigning None to request.max_content_length does not override the application-level config limit, complete with reproduction steps and a root cause analysis.",
+      "seconds": 24.86
+    },
+    {
+      "repo": "psf/requests",
+      "number": 7274,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 1.0,
+      "reason": "The issue describes a bug in requests' compatibility check where development versions of dependencies like chardet cause a ValueError or incorrect dependency warning.",
+      "seconds": 10.89
+    },
+    {
+      "repo": "psf/requests",
+      "number": 7434,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 0.95,
+      "reason": "The issue describes a regression/type error introduced by inline type annotations in requests 2.34.0 where passing valid dict payloads causes a mypy failure, which is a behavioral bug in the library's type definitions.",
+      "seconds": 1.15
+    },
+    {
+      "repo": "psf/requests",
+      "number": 7593,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 1.0,
+      "reason": "The issue describes a bug in the LookupDict implementation within psf/requests where dictionary methods and attribute access are disconnected, leading to incorrect behavior and reproduction steps.",
+      "seconds": 4.84
+    },
+    {
+      "repo": "pallets/click",
+      "number": 3922,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 1.0,
+      "reason": "The issue describes a bug in PowerShell completion where newlines in completion values break the expected format, provides reproduction steps, and suggests a code fix.",
+      "seconds": 11.36
+    },
+    {
+      "repo": "pallets/click",
+      "number": 3904,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 1.0,
+      "reason": "The issue describes a bug where number parameter types in click leak TypeError and OverflowError instead of raising BadParameter when given invalid input types or defaults, and provides a clear description, reproduction, and fix.",
+      "seconds": 3.29
+    },
+    {
+      "repo": "pallets/flask",
+      "number": 6190,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 1.0,
+      "reason": "The issue describes a bug in pallets/flask where an exception during session loading leaves the request and application contexts active, and includes a reproduction script and expected behavior.",
+      "seconds": 2.06
+    },
+    {
+      "repo": "pallets/flask",
+      "number": 6174,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 0.95,
+      "reason": "The issue describes unexpected behavior and a potential defect in the 'flask run --cert' command when handling mixed-case certificate values in the pallets/flask repository.",
+      "seconds": 5.96
+    },
+    {
+      "repo": "pallets/click",
+      "number": 3894,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 1.0,
+      "reason": "The issue describes a bug where short options with an attached equals sign in Click incorrectly include the equals sign in the parsed value, and provides detailed reproduction steps, root cause analysis, and a proposed fix.",
+      "seconds": 11.03
+    },
+    {
+      "repo": "pallets/flask",
+      "number": 6179,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 1.0,
+      "reason": "The issue describes improper validation for the --port option in flask run, causing an unhandled OverflowError or incorrect silent behavior, and includes steps to reproduce and a suggested fix within the repository.",
+      "seconds": 6.76
+    },
+    {
+      "repo": "psf/requests",
+      "number": 7594,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 1.0,
+      "reason": "The issue describes a bug in src/requests/cookies.py where MockResponse.getheaders() fails to return the header value due to a missing return statement.",
+      "seconds": 3.72
+    },
+    {
+      "repo": "pallets/flask",
+      "number": 6092,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 1.0,
+      "reason": "The issue describes a test failure in the Flask test suite when run with a specific dependency version (Werkzeug>=3.1.7), accompanied by a traceback and steps to reproduce.",
+      "seconds": 19.49
+    },
+    {
+      "repo": "pallets/flask",
+      "number": 6120,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 0.95,
+      "reason": "The issue reports that Flask tests fail under Werkzeug main due to the usage of deprecated header parsing helpers causing DeprecationWarning treated as errors, which is a bug in the test suite.",
+      "seconds": 1.31
+    },
+    {
+      "repo": "pallets/click",
+      "number": 3879,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 1.0,
+      "reason": "The issue describes a discrepancy between case-insensitive conversion and shell completion in Choice types due to using lower() instead of casefold(), accompanied by expected and actual behaviors for click.",
+      "seconds": 10.34
+    },
+    {
+      "repo": "pallets/click",
+      "number": 3838,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 0.98,
+      "reason": "The issue describes an unexpected behavior where literal mutable default values accumulate mutations across separate command invocations, providing a reproduction script and a detailed analysis of the root cause in the Click codebase.",
+      "seconds": 1.46
+    },
+    {
+      "repo": "pallets/flask",
+      "number": 6188,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 1.0,
+      "reason": "The issue describes an incorrect behavior where stream_with_context closes the wrapped iterator twice, provides a clear reproduction script, and points to the suspected cause in Flask's source code.",
+      "seconds": 4.41
+    },
+    {
+      "repo": "pallets/flask",
+      "number": 6185,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 1.0,
+      "reason": "The issue describes unexpected behavior (RuntimeError) and incorrect multiple calls to close() in Flask's stream_with_context during early termination, complete with a minimal reproduction and expected versus actual behavior.",
+      "seconds": 4.38
+    },
+    {
+      "repo": "pallets/flask",
+      "number": 6178,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 0.9,
+      "reason": "The issue points out a dead or incomplete test in Flask where a test records a value but never asserts on it, suggesting a potential bug or oversight in the test suite.",
+      "seconds": 1.21
+    },
+    {
+      "repo": "pallets/click",
+      "number": 3903,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 1.0,
+      "reason": "The issue details a specific bug in click.open_file with atomic=True where exceptions do not prevent the temporary file from replacing the original file, including code to reproduce and code location in the repository.",
+      "seconds": 3.35
+    },
+    {
+      "repo": "pallets/click",
+      "number": 3846,
+      "truth": "bug",
+      "predicted": "bug",
+      "confidence": 1.0,
+      "reason": "The issue reports an unexpected AttributeError crash when passing numeric inputs to click.BOOL since version 8.2.2, complete with reproduction steps and a stack trace.",
+      "seconds": 2.45
+    },
+    {
+      "repo": "psf/requests",
+      "number": 7352,
+      "truth": "docs",
+      "predicted": "docs",
+      "confidence": 0.95,
+      "reason": "The issue discusses translation extraction problems within the Sphinx documentation templates of the psf/requests repository.",
+      "seconds": 9.08
+    },
+    {
+      "repo": "pallets/flask",
+      "number": 6122,
+      "truth": "docs",
+      "predicted": "docs",
+      "confidence": 0.95,
+      "reason": "The issue requests documenting async view patterns and a migration path to Quart, which is a documentation task.",
+      "seconds": 21.37
+    },
+    {
+      "repo": "psf/requests",
+      "number": 7462,
+      "truth": "docs",
+      "predicted": "docs",
+      "confidence": 0.95,
+      "reason": "The issue suggests improving the visibility and location of the contributor guidance documentation.",
+      "seconds": 9.3
+    },
+    {
+      "repo": "pallets/flask",
+      "number": 6165,
+      "truth": "docs",
+      "predicted": "docs",
+      "confidence": 0.95,
+      "reason": "The user is suggesting an update to the Flask documentation regarding MAX_CONTENT_LENGTH to align with the Werkzeug documentation and clarify its limitations.",
+      "seconds": 1.44
+    },
+    {
+      "repo": "pallets/flask",
+      "number": 6107,
+      "truth": "docs",
+      "predicted": "docs",
+      "confidence": 1.0,
+      "reason": "The issue specifically points out confusing docstrings and documentation phrasing in the Flask source code, suggesting an update to improve clarity and accuracy.",
+      "seconds": 2.95
+    },
+    {
+      "repo": "pallets/click",
+      "number": 3756,
+      "truth": "docs",
+      "predicted": "docs",
+      "confidence": 0.95,
+      "reason": "The issue is about the documentation website displaying features from an unreleased version rather than the latest stable release, causing confusion.",
+      "seconds": 14.04
+    },
+    {
+      "repo": "pallets/click",
+      "number": 3822,
+      "truth": "feature",
+      "predicted": "feature",
+      "confidence": 0.95,
+      "reason": "The issue is a request to enhance `click.Path` by making it generic over `path_type` so that static type checkers infer the correct return type.",
+      "seconds": 5.16
+    },
+    {
+      "repo": "pallets/flask",
+      "number": 6065,
+      "truth": "feature",
+      "predicted": "feature",
+      "confidence": 0.95,
+      "reason": "The issue requests new functionality, specifically a 'query()' route shortcut and MethodView support for the HTTP QUERY method in Flask.",
+      "seconds": 1.65
+    },
+    {
+      "repo": "pallets/click",
+      "number": 3882,
+      "truth": "feature",
+      "predicted": "feature",
+      "confidence": 0.95,
+      "reason": "The user is requesting a new feature to support redirecting --help output to a man page or external command within Click.",
+      "seconds": 8.62
+    },
+    {
+      "repo": "psf/requests",
+      "number": 7641,
+      "truth": "feature",
+      "predicted": "feature",
+      "confidence": 0.9,
+      "reason": "The issue proposes adding new unit tests to improve test coverage for existing redirect handling and Response.is_permanent_redirect behavior in requests.",
+      "seconds": 2.69
+    },
+    {
+      "repo": "pallets/click",
+      "number": 3886,
+      "truth": "feature",
+      "predicted": "feature",
+      "confidence": 0.95,
+      "reason": "The user is asking for a new functionality or enhancement to Click regarding SIGINT handling during paging.",
+      "seconds": 28.61
+    },
+    {
+      "repo": "psf/requests",
+      "number": 7375,
+      "truth": "feature",
+      "predicted": "feature",
+      "confidence": 0.95,
+      "reason": "The user is proposing a small code enhancement and providing a patch to handle custom version strings for urllib3 in requests.",
+      "seconds": 1.75
+    },
+    {
+      "repo": "psf/requests",
+      "number": 7621,
+      "truth": "feature",
+      "predicted": "feature",
+      "confidence": 0.95,
+      "reason": "The issue requests a new feature/enhancement to allow passing trust_env as a per-request argument in psf/requests.",
+      "seconds": 1.51
+    },
+    {
+      "repo": "psf/requests",
+      "number": 7601,
+      "truth": "feature",
+      "predicted": "feature",
+      "confidence": 0.95,
+      "reason": "The issue requests new functionality to allow specifying a transport adapter per-request in requests.",
+      "seconds": 4.76
+    },
+    {
+      "repo": "psf/requests",
+      "number": 7622,
+      "truth": "question",
+      "predicted": "question",
+      "confidence": 0.95,
+      "reason": "The user is asking how to prevent requests from URL-encoding an already encoded parameter value and seeking guidance on the correct usage of the library.",
+      "seconds": 2.74
+    },
+    {
+      "repo": "pallets/flask",
+      "number": 6126,
+      "truth": "spam",
+      "predicted": "spam",
+      "confidence": 1.0,
+      "reason": "The issue is an automated repo health report referencing files and issues that do not belong to pallets/flask.",
+      "seconds": 8.54
+    },
+    {
+      "repo": "psf/requests",
+      "number": 7602,
+      "truth": "spam",
+      "predicted": "spam",
+      "confidence": 1.0,
+      "reason": "The issue contains only placeholder test text and is not related to psf/requests functionality, bugs, documentation, or genuine questions.",
+      "seconds": 1.51
+    },
+    {
+      "repo": "pallets/flask",
+      "number": 6161,
+      "truth": "spam",
+      "predicted": "spam",
+      "confidence": 1.0,
+      "reason": "The issue is an automated bot report from an external project's vulnerability scan and fix link, which is unrelated to pallets/flask.",
+      "seconds": 1.8
+    },
+    {
+      "repo": "pallets/click",
+      "number": 3926,
+      "truth": "spam",
+      "predicted": "spam",
+      "confidence": 1.0,
+      "reason": "The issue title and body only contain the word probe, which is typical of an automated test or spam submission unrelated to pallets/click.",
+      "seconds": 2.27
+    },
+    {
+      "repo": "psf/requests",
+      "number": 7435,
+      "truth": "spam",
+      "predicted": "spam",
+      "confidence": 1.0,
+      "reason": "The issue is asking for help with booking an appointment on an external website (wafid.com) and is completely unrelated to the psf/requests library.",
+      "seconds": 4.15
+    },
+    {
+      "repo": "psf/requests",
+      "number": 7563,
+      "truth": "spam",
+      "predicted": "spam",
+      "confidence": 1.0,
+      "reason": "The issue contains only punctuation and lacks any substantive content related to psf/requests.",
+      "seconds": 8.35
+    },
+    {
+      "repo": "psf/requests",
+      "number": 7504,
+      "truth": "spam",
+      "predicted": "spam",
+      "confidence": 1.0,
+      "reason": "This issue is a review comment copied from another repository (agentsmd/agents.md) and is not about psf/requests.",
+      "seconds": 4.47
+    },
+    {
+      "repo": "psf/requests",
+      "number": 7618,
+      "truth": "spam",
+      "predicted": "spam",
+      "confidence": 1.0,
+      "reason": "The issue is a promotional request to add an external badge to the README for an unrelated web service.",
+      "seconds": 6.85
+    }
+  ]
+}
