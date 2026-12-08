@@ -56,7 +56,11 @@ async def webhook(
                     "repo": event.repository.full_name,
                     "issue_number": event.issue.number,
                     "installation_id": event.installation.id,
-                    "input": {"title": event.issue.title, "body": event.issue.body},
+                    "input": {
+                        "title": event.issue.title,
+                        "body": event.issue.body,
+                        "created_at": event.issue.created_at,
+                    },
                 },
             )
         except Exception:

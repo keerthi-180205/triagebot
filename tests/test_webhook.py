@@ -71,3 +71,11 @@ def test_redis_failure_gets_503_then_redelivery_works(send, store) -> None:
     assert response.status_code == 200
     assert response.json() == {"status": "queued"}
     assert store.jobs == ["delivery-1"]
+
+
+def test_issue_date_is_saved(send, store, issue_payload) -> None:
+    """The worker needs the date to search only for older issues."""
+    issue_payload["issue"]["created_at"] = "2026-12-01T10:00:00Z"
+    send()
+
+    assert store.runs["delivery-1"].input["created_at"] == "2026-12-01T10:00:00Z"

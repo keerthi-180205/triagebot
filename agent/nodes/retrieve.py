@@ -12,4 +12,6 @@ async def retrieve(state: TriageState, deps: Any) -> dict[str, Any]:
     past_issues = await deps.get_issue_history(
         state["repo"], state["title"], created_before=state.get("created_at")
     )
+    # GitHub's search can return the issue being triaged: it is not a past issue.
+    past_issues = [i for i in past_issues if i["number"] != state["issue_number"]]
     return {"chunks": chunks, "past_issues": past_issues}

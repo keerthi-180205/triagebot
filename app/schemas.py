@@ -19,6 +19,8 @@ class Issue(BaseModel):
     number: int
     title: str
     body: str | None
+    # GitHub always sends it. Used to search only for older issues.
+    created_at: str | None = None
 
 
 class Installation(BaseModel):

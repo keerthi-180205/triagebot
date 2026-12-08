@@ -109,3 +109,9 @@ For each bug: date, symptom, root cause, fix.
 - **Symptom:** a run that fell back had no rows in `tool_calls`, not even for tools that had succeeded. Found by reading the code, then reproduced on Postgres with a tool error, a database error and a timeout. A tool success rate would have looked like 100%.
 - **Root cause:** each record was only added to the session. The single `commit` came after a successful run.
 - **Fix:** commit each record at once. A failed or timed-out call is rolled back first, then recorded. Checked again on all three cases, with two tests added.
+
+## 2026-12-08: the new issue was returned as a past issue
+
+- **Symptom:** triaging `triagebot-demo` issue `#7`, `get_issue_history` returned `#7` itself, with `created_before` empty. Found by reading the run's `tool_calls`.
+- **Root cause:** the webhook saved only the title and body, so the worker never had the issue's date and searched all issues. Tests passed because they put `created_at` into the state by hand.
+- **Fix:** save `created_at` in the webhook, and drop the current issue number from the results. Two tests added.

@@ -11,6 +11,7 @@ from fastapi.testclient import TestClient
 
 from agent.graph import AgentDeps, build_graph
 from agent.llm import LLMError, TokenUsage
+from agent.nodes.retrieve import retrieve
 from agent.schemas import Category, Classification, Decision
 from agent.state import TriageState
 from app.routes import runs
@@ -258,3 +259,19 @@ def test_runs_endpoints_require_bearer_token(monkeypatch: pytest.MonkeyPatch) ->
     detail = client.get("/runs/1", headers={"Authorization": "Bearer secret-runs-token"})
     assert detail.status_code == 200
     assert detail.json()["tool_calls"][0]["tool"] == "search_code"
+
+
+async def test_current_issue_is_not_a_past_issue() -> None:
+    """GitHub's search may return the issue being triaged; retrieve must drop it."""
+
+    async def fake_search(repo: str, query: str) -> list[Any]:
+        return []
+
+    async def fake_history(repo: str, query: str, created_before: str | None = None) -> list[Any]:
+        return [{"number": 3}, {"number": 7}]
+
+    deps = SimpleNamespace(search_code=fake_search, get_issue_history=fake_history)
+
+    result = await retrieve(base_state(), deps)
+
+    assert result["past_issues"] == [{"number": 3}]
