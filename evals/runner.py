@@ -33,18 +33,24 @@ async def classify_issue(row: dict[str, Any], deps: AgentDeps) -> dict[str, Any]
     answer = {"repo": row["repo"], "number": row["number"], "truth": row["label"]}
 
     # Only the title and body: giving the label would give the bot the answer.
-    state = {"title": row["title"], "body": row["body"]}
-    try:
-        result = await classify(state, deps)
-    except LLMError as exc:
-        answer.update(predicted=None, error=str(exc))
-    else:
-        classification = result["classification"]
-        answer.update(
-            predicted=classification.category.value,
-            confidence=classification.confidence,
-            reason=classification.reason,
-        )
+    state = {"repo": row["repo"], "title": row["title"], "body": row["body"]}
+    for attempt in range(3):
+        try:
+            result = await classify(state, deps)
+        except LLMError as exc:
+            # 503 means Gemini is busy: wait and retry. Other errors are recorded at once.
+            if "503" in str(exc) and attempt < 2:
+                await asyncio.sleep(5 * 2**attempt)  # 5s, then 10s
+                continue
+            answer.update(predicted=None, error=str(exc))
+        else:
+            classification = result["classification"]
+            answer.update(
+                predicted=classification.category.value,
+                confidence=classification.confidence,
+                reason=classification.reason,
+            )
+        break
     return answer
 
 

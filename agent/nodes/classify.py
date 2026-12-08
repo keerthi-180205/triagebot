@@ -19,7 +19,7 @@ def build_user_message(state: TriageState) -> str:
 
 async def classify(state: TriageState, deps: Any) -> dict[str, Any]:
     """Call the LLM with Classification schema and return `{"classification": result}`."""
-    system_prompt = PROMPT_PATH.read_text(encoding="utf-8")
+    system_prompt = PROMPT_PATH.read_text(encoding="utf-8").replace("{repo}", state["repo"])
     user = build_user_message(state)
     result, usage, model = await deps.llm.structured(
         system=system_prompt, user=user, schema=Classification
