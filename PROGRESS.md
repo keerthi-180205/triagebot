@@ -1,10 +1,10 @@
 # Progress
 
-Last updated: 2026-12-06
+Last updated: 2026-12-08
 
 ## Current stage
 
-Steps 1 (Foundation), 2 (Webhook service), 3 (Worker and GitHub), 4 (Retrieval), and 5 (Agent) are complete. Next: Step 6 (Evaluation).
+Steps 1 (Foundation), 2 (Webhook service), 3 (Worker and GitHub), 4 (Retrieval), and 5 (Agent) are complete. Step 6 (Evaluation) is done for classification: see [docs/evaluation.md](docs/evaluation.md). Retrieval is not measured. Next: Step 7 (Ship).
 
 Opening an issue in a repository with the app installed runs the LangGraph agent (`classify` → `retrieve` → `decide` → `act`), applies a category label and comment, and logs `tool_calls`, tokens, and latency to PostgreSQL.
 
@@ -58,16 +58,17 @@ Proposed build order. Adjust as we go. Each section matches the step with the sa
 - ✅ `/runs` endpoints
 
 ### 6. Evaluation
-- [ ] Collect issues
-- [ ] Label by hand (developer)
-- [ ] Dev / held-out test split
-- [ ] Runner and scorers
-- [ ] Ablation and error analysis
+- ✅ Collect issues
+- ✅ Label (by hand, then corrected with AI review)
+- ✅ Dev / held-out test split
+- ✅ Runner and scorers
+- ✅ Prompt comparison and error analysis
+- [ ] Retrieval hit rate@5
 
 ### 7. Ship
 - [ ] Dockerfile
 - [ ] Deploy, demo repository, demo video or GIF
-- [ ] Final README with measured results
+- ✅ README with measured results (revisit after shipping)
 
 ## Open decisions
 
@@ -94,3 +95,4 @@ Proposed build order. Adjust as we go. Each section matches the step with the sa
 - 2026-11-30: Step 3 complete: retries, fallback and tests. On a real demo repository a new issue got exactly one comment, redelivering it added none, and a forced timeout posted the fallback comment.
 - 2026-12-03: Step 4 retrieval built: `embedder.py`, `Chunk` model and `chunks` migration, `indexer.py`, `search.py`, `scripts/index_repo.py`, and unit tests in `tests/test_retrieval.py`.
 - 2026-12-06: Step 5 complete: agent schemas/state/limits/prompts/tools/nodes/graph, worker logging, `/runs` endpoints, 38 tests passing, and live test on `keerthi-180205/triagebot-demo#6` succeeded (`bug` label + comment, 3 `tool_calls`, 6,810 ms).
+- 2026-12-08: Classification evaluated: 114 labelled issues, 89.3% accuracy and 0.83 macro F1 on 56 held-out issues. Details and limits in `docs/evaluation.md`.

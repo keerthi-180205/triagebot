@@ -1,44 +1,60 @@
 # TriageBot
 
-LLM agent that triages GitHub issues: it classifies each new issue, retrieves relevant code from the repository, and posts a labeled, helpful comment.
+A GitHub App that triages new issues. It classifies each one, searches the repository for related code, adds a label and, when useful, posts a short comment.
 
-> **Status: in development.** The pipeline works with real GitHub: a new issue is verified, saved, queued and answered with one comment. That comment is a fixed placeholder. The agent is not built yet, so nothing is classified or labelled. See [PROGRESS.md](PROGRESS.md) for what is done.
+> **Status:** works locally against real GitHub, and the classifier has been evaluated. It is not containerised or deployed yet. See [PROGRESS.md](PROGRESS.md).
 
 ## Problem
 
-Maintainers of active repositories spend time sorting issues: labeling them, spotting duplicates and spam, and pointing reporters to the right files. TriageBot automates the first pass and logs every decision so its quality can be measured.
+Maintainers of active repositories spend time sorting issues: labelling them, spotting duplicates and spam, and pointing reporters to the right files. TriageBot automates the first pass and records what it did, so its quality can be measured.
 
-## Working now
+## Results
 
-- GitHub webhooks with HMAC signature verification and idempotent handling
-- Redis queue so the webhook responds quickly, with an asynchronous worker
-- GitHub App authentication, with cached installation tokens
-- One comment per run: a hidden marker prevents repeats after a retry
-- Time limit, retry with backoff for temporary errors, and a fallback comment
-- Runs and their outcome stored in Postgres, with database migrations
-- Dry-run mode that logs a comment without posting it
+Classification into `bug`, `feature`, `question`, `docs` or `spam`, measured on 56 held-out issues from `pallets/click`, `pallets/flask` and `psf/requests`, using `gemini-3.5-flash-lite`:
 
-## Planned features
+| Measure | Result |
+| --- | --- |
+| Accuracy | 89.3% (50 / 56) |
+| Macro F1 | 0.83 |
+| Baseline: always answer `bug` | 62.5% accuracy |
 
-- LangGraph agent: classify, retrieve, decide, act
-- Tools: `search_code`, `get_issue_history`, `post_comment_and_labels`
-- Step limit for the agent
-- Tool calls, tokens, cost and latency logged for every run
-- Eval harness with a hand-labeled dataset
+`spam` was strongest (8 of 8) and `feature` weakest (4 of 7). `question` is not scored: there was only one example.
 
-## Planned architecture
+Read these with care. The test set is small, and an AI assistant corrected about a quarter of the labels. Against the labels from before those corrections, test accuracy is 83.9%. Method, prompt comparison and every wrong answer: [docs/evaluation.md](docs/evaluation.md).
+
+## How it works
 
 ```
 GitHub webhook
-  -> FastAPI /webhook (verify signature, dedupe by delivery ID)
-  -> Redis queue
-  -> Worker
-       -> LangGraph agent: classify -> retrieve -> decide -> act
-       -> GitHub API (labels, comment)
-       -> Postgres (runs, tool_calls, cost, latency, outcome)
+  -> FastAPI /webhook   verify signature, ignore repeat deliveries, save the run
+  -> Redis queue        so GitHub gets a fast reply
+  -> arq worker
+       -> LangGraph agent
+            classify    Gemini picks one category
+            retrieve    similar code (pgvector) and past issues; skipped for spam
+            decide      label only, ask for more information, or point to files
+            act         add the label and at most one comment
+       -> Postgres      runs, tool calls, tokens, latency, outcome
 ```
 
-More detail: [docs/architecture.md](docs/architecture.md).
+The graph's code decides which tools run (`search_code`, `get_issue_history`, `post_comment_and_labels`). The model does not choose them.
+
+## Safety and reliability
+
+- Webhooks are checked with an HMAC signature, and a repeated delivery is handled once.
+- Issue text is untrusted: it is wrapped in tags that the prompts treat as data, and `@mentions` in the bot's comment are broken so nobody is pinged.
+- A hidden marker stops a retry from commenting twice.
+- Temporary errors are retried with backoff. A time limit and a step limit stop runaway runs, and a fallback comment is posted on failure.
+- Dry-run mode, on by default, logs what would be posted and posts nothing.
+- `GET /runs` and `GET /runs/{id}` need a bearer token.
+
+## Limitations
+
+- A repository must be indexed by hand before code search finds anything, and the index is not updated automatically.
+- Retrieval quality has not been measured.
+- Search skips the top-level `tests/` and `docs/` folders and Markdown files.
+- The model's list of files is checked against the search results, but file names written inside its comment text are not.
+- Cost is recorded only for models listed in the price table in `agent/llm.py`.
 
 ## Tech stack
 
@@ -48,15 +64,14 @@ More detail: [docs/architecture.md](docs/architecture.md).
 | Web | FastAPI, Uvicorn |
 | Queue | Redis, arq |
 | Agent | LangGraph |
-| LLM | Google Gemini via the google-genai SDK (provisional) |
-| Embeddings | Not chosen yet |
-| Database | Postgres with pgvector, SQLAlchemy, Alembic |
-| Evaluation | scikit-learn |
+| LLM | Google Gemini (`google-genai`) |
+| Embeddings | `gemini-embedding-2`, 768 dimensions |
+| Database | PostgreSQL with pgvector, SQLAlchemy 2 (async), Alembic |
 | Tests and lint | pytest, Ruff |
 
 ## Local setup
 
-Requires Python 3.11 or newer and Docker. Run these from the project root on Linux or macOS. On Windows, activate with `.\.venv\Scripts\Activate.ps1` and copy the file with `Copy-Item`.
+Requires Python 3.11 or newer, Docker and Git. Run these from the project root on Linux or macOS. On Windows, activate with `.\.venv\Scripts\Activate.ps1` and copy the file with `Copy-Item`.
 
 ```bash
 python3 -m venv .venv
@@ -76,7 +91,7 @@ Create your local settings file (never commit `.env`):
 cp .env.example .env
 ```
 
-Generate a webhook secret and put it in `GITHUB_WEBHOOK_SECRET` in `.env`. The app will not start with the `change-me` placeholder.
+Generate a webhook secret and put it in `GITHUB_WEBHOOK_SECRET` in `.env`. The app will not start with the `change-me` placeholder. Set `GEMINI_API_KEY` and `LLM_MODEL` too.
 
 ```bash
 python3 -c "import secrets; print(secrets.token_hex(32))"
@@ -94,15 +109,7 @@ Create the database tables:
 alembic upgrade head
 ```
 
-Start the app:
-
-```bash
-uvicorn app.main:app --reload
-```
-
-It listens on `http://localhost:8000`. `GET /health` returns `{"status":"ok"}`, and `/docs` lists the routes.
-
-Run the tests:
+Run the tests. They use fakes, so they need no API key or running services:
 
 ```bash
 pytest
@@ -120,7 +127,13 @@ pytest
 
 ## Run the bot locally
 
-Use three terminals. Start the web app:
+Index the repository the app is installed on, so the bot can search its code:
+
+```bash
+python -m scripts.index_repo owner/name
+```
+
+Then use three terminals. Start the web app:
 
 ```bash
 uvicorn app.main:app --port 8000
@@ -138,66 +151,44 @@ Open a tunnel so GitHub can reach your machine. This example uses [ngrok](https:
 ngrok http 8000
 ```
 
-`DRY_RUN=true` logs what would be posted and posts nothing. Set it to `false` to post real comments. Restart the web app and the worker after changing `.env`. Stop the tunnel when you finish.
+`DRY_RUN=true` posts nothing. Set it to `false` to post real labels and comments. Restart the web app and the worker after changing `.env`. Stop the tunnel when you finish.
+
+## Run the evaluation
+
+This makes one Gemini call per issue:
+
+```bash
+python -m evals.runner --split dev
+```
+
+Use `--limit 5` for a cheap trial. Results are saved in `evals/results/`.
 
 ## Project structure
 
 ```
 triagebot/
-  app/                  FastAPI service
-    main.py             application entry point
-    security.py         webhook HMAC signature verification
-    idempotency.py      duplicate-delivery detection
-    schemas.py          request and response models
-    routes/             webhook and health endpoints (runs is planned)
-  worker/               queue consumer
-    main.py             worker entry point
-    jobs.py             job handlers, retry policy
-    fallback.py         fallback comment on failure
-  common/               shared by app, worker, agent and retrieval
-    config.py           settings from environment variables
-    logging.py          logging setup
-    github_client.py    GitHub App auth and API calls
-    queue.py            Redis connection and enqueue
-  agent/                LangGraph agent
-    graph.py            graph wiring
-    state.py            graph state
-    schemas.py          structured LLM outputs
-    llm.py              LLM client, token and cost tracking
-    limits.py           step limit and timeout
-    nodes/              classify, retrieve, decide, act
-    tools/              search_code, get_issue_history, post_comment_and_labels
-    prompts/            prompt files
-  retrieval/            clone, chunk, embed, index, search
-  db/                   models, session, queries, migrations
-  evals/                data collection, runner, scorers, ablation
-    dataset/            dev and held-out test sets
-    results/            evaluation outputs
-  scripts/              command-line helpers (index a repository)
-  tests/                tests and fixtures
-  docs/                 architecture, decisions, evaluation, API, bugs
-  Dockerfile            (empty placeholder)
-  docker-compose.yml    local Postgres and Redis
-  alembic.ini           database migration settings
-  pyproject.toml        pytest and Ruff settings
-  .env.example          environment variable template
-  requirements.txt      pinned dependencies
-  IMPLEMENTATION.md     step-by-step build guide
-  PROGRESS.md           build progress
+  app/            FastAPI service: webhook, health and runs endpoints
+  worker/         queue consumer, retry policy, fallback comment
+  agent/          LangGraph graph, nodes, tools, prompts, limits
+  retrieval/      clone, chunk, embed, index, search
+  common/         settings, logging, GitHub client, queue
+  db/             models, session, queries, migrations
+  evals/          collect, label, split, run and score
+    dataset/      labelled issues, dev and test sets
+    results/      saved evaluation runs
+  scripts/        index a repository
+  tests/          tests
+  docs/           architecture, decisions, evaluation, API, bugs
 ```
 
 ## Documentation
 
-- [Implementation guide](IMPLEMENTATION.md)
+- [Evaluation](docs/evaluation.md)
 - [Architecture](docs/architecture.md)
 - [Design decisions](docs/decisions.md)
-- [Evaluation](docs/evaluation.md)
 - [API reference](docs/api.md)
 - [Bug log](docs/bugs.md)
-
-## Results
-
-No agent results yet. The webhook response time is recorded in [docs/architecture.md](docs/architecture.md). Numbers are added only after they have been measured.
+- [Implementation guide](IMPLEMENTATION.md)
 
 ## License
 
