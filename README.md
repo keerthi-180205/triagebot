@@ -8,6 +8,12 @@ A GitHub App that triages new issues. It classifies each one, searches the repos
 
 Maintainers of active repositories spend time sorting issues: labelling them, spotting duplicates and spam, and pointing reporters to the right files. TriageBot automates the first pass and records what it did, so its quality can be measured.
 
+## Demo
+
+![A new GitHub issue gets a `bug` label and a reply from TriageBot](docs/demo.gif)
+
+A real run against a demo repository. The wait for the bot is cut from the recording.
+
 ## Results
 
 Classification into `bug`, `feature`, `question`, `docs` or `spam`, measured on 56 held-out issues from `pallets/click`, `pallets/flask` and `psf/requests`, using `gemini-3.5-flash-lite`:
