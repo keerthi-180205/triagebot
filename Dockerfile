@@ -19,4 +19,4 @@ RUN useradd --create-home appuser
 USER appuser
 
 # Starts the web app. The worker uses the same image with a different command.
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"] 
